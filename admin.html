@@ -96,6 +96,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 </section>
 
     
+
 <section id="content" class="hidden">
   <div class="card">
     <h2>📿 إدارة الأذكار</h2>
@@ -107,7 +108,9 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
     <textarea id="azkarText" placeholder="اكتب نص الذكر هنا" style="width:100%;min-height:90px"></textarea>
 
     <label>التصنيف</label>
-    <input id="azkarCategory" placeholder="مثال: أذكار الصباح">
+    <select id="azkarCategory" style="width:100%">
+      <option value="">اختر التصنيف</option>
+    </select>
 
     <label>عدد مرات التكرار</label>
     <input id="azkarRepeat" type="number" value="1">
@@ -132,9 +135,35 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
     <button onclick="loadAzkarAdmin()">🔄 تحديث القائمة</button>
     <div id="azkarAdminList"></div>
   </div>
+
+  <div class="card">
+    <h2>🗂️ إدارة التصنيفات</h2>
+    <p>إضافة وتعديل وحذف تصنيفات الأذكار.</p>
+
+    <input type="hidden" id="categoryId">
+
+    <label>اسم التصنيف</label>
+    <input id="categoryName" placeholder="مثال: أذكار السفر">
+
+    <label>وصف التصنيف</label>
+    <input id="categoryDescription" placeholder="وصف اختياري">
+
+    <label>الترتيب</label>
+    <input id="categoryOrder" type="number" value="1">
+
+    <button onclick="saveCategory()">💾 حفظ التصنيف</button>
+    <button class="secondary" onclick="clearCategoryForm()">إلغاء التعديل</button>
+
+    <p id="categoryResult"></p>
+
+    <h3>التصنيفات الموجودة</h3>
+    <button onclick="loadCategories()">🔄 تحديث التصنيفات</button>
+    <div id="categoriesList"></div>
+  </div>
 </section>
 
 </main>
+
 
 <script>
 const SUPABASE_URL = 'https://fuvycbystciybmhwkkdp.supabase.co';
@@ -160,6 +189,7 @@ function showSection(name) {
 
   if (name === 'content') {
     loadAzkarAdmin();
+    loadCategories();
   }
 }
 
@@ -389,6 +419,147 @@ function clearAzkarForm() {
   $('azkarNote').value = '';
   $('azkarSource').value = '';
 }
+  
+// ===============================
+// إدارة تصنيفات الأذكار
+// ===============================
+
+async function loadCategories() {
+  const { data, error } = await db
+    .from('azkar_categories')
+    .select('*')
+    .order('order_num', { ascending: true });
+
+  if (error) {
+    $('categoryResult').textContent = 'خطأ: ' + error.message;
+    return;
+  }
+
+  window.categoriesAdminData = data;
+
+  $('categoriesList').innerHTML = data.map(item => `
+    <div class="card" style="margin:12px 0">
+      <h3>${escapeHTML(item.name)}</h3>
+      <p>${escapeHTML(item.description || '')}</p>
+      <p>الترتيب: ${item.order_num}</p>
+      <button onclick="editCategory(${item.id})">تعديل</button>
+      <button class="secondary" onclick="deleteCategory(${item.id})">حذف</button>
+    </div>
+  `).join('');
+
+  $('azkarCategory').innerHTML =
+    '<option value="">اختر التصنيف</option>' +
+    data.map(item => `
+      <option value="${escapeHTML(item.name)}">
+        ${escapeHTML(item.name)}
+      </option>
+    `).join('');
+}
+
+async function saveCategory() {
+  const id = $('categoryId').value;
+  const oldCategory = id
+    ? window.categoriesAdminData.find(x => x.id === Number(id))
+    : null;
+
+  const item = {
+    name: $('categoryName').value.trim(),
+    description: $('categoryDescription').value.trim(),
+    order_num: Number($('categoryOrder').value) || 1
+  };
+
+  if (!item.name) {
+    $('categoryResult').textContent = 'اكتب اسم التصنيف أولاً.';
+    return;
+  }
+
+  $('categoryResult').textContent = 'جارٍ الحفظ...';
+
+  const { error } = id
+    ? await db.from('azkar_categories').update(item).eq('id', id)
+    : await db.from('azkar_categories').insert(item);
+
+  if (error) {
+    $('categoryResult').textContent = 'فشل الحفظ: ' + error.message;
+    return;
+  }
+
+  if (oldCategory && oldCategory.name !== item.name) {
+    const { error: updateError } = await db
+      .from('azkar')
+      .update({ category: item.name })
+      .eq('category', oldCategory.name);
+
+    if (updateError) {
+      $('categoryResult').textContent =
+        'تم تعديل التصنيف، لكن تعذر تحديث أسماء التصنيف في الأذكار: ' +
+        updateError.message;
+      await loadCategories();
+      return;
+    }
+  }
+
+  $('categoryResult').textContent = 'تم حفظ التصنيف بنجاح.';
+  clearCategoryForm();
+  await loadCategories();
+  await loadAzkarAdmin();
+}
+
+function editCategory(id) {
+  const item = window.categoriesAdminData.find(x => x.id === id);
+  if (!item) return;
+
+  $('categoryId').value = item.id;
+  $('categoryName').value = item.name;
+  $('categoryDescription').value = item.description || '';
+  $('categoryOrder').value = item.order_num || 1;
+
+  $('categoryResult').textContent = 'أنت تعدّل تصنيفًا موجودًا.';
+}
+
+async function deleteCategory(id) {
+  const item = window.categoriesAdminData.find(x => x.id === id);
+  if (!item) return;
+
+  const { count, error: checkError } = await db
+    .from('azkar')
+    .select('id', { count: 'exact', head: true })
+    .eq('category', item.name);
+
+  if (checkError) {
+    $('categoryResult').textContent = checkError.message;
+    return;
+  }
+
+  if (count > 0) {
+    $('categoryResult').textContent =
+      'لا يمكن حذف هذا التصنيف لأنه مستخدم في أذكار موجودة.';
+    return;
+  }
+
+  if (!confirm('هل أنت متأكد من حذف التصنيف؟')) return;
+
+  const { error } = await db
+    .from('azkar_categories')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    $('categoryResult').textContent = error.message;
+    return;
+  }
+
+  $('categoryResult').textContent = 'تم حذف التصنيف.';
+  await loadCategories();
+}
+
+function clearCategoryForm() {
+  $('categoryId').value = '';
+  $('categoryName').value = '';
+  $('categoryDescription').value = '';
+  $('categoryOrder').value = 1;
+}
+
 </script>
 </body>
 </html>
