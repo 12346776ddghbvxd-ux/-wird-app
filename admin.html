@@ -402,6 +402,71 @@ hr {
     grid-template-columns: 1fr;
   }
 }
+  /* عنوان لوحة التحكم */
+.topbar-title {
+  text-align: right;
+}
+
+.topbar-title small {
+  color: #55d9b5;
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+
+.topbar-title h2 {
+  margin: 8px 0;
+  font-size: 25px;
+  color: #f1f7f4;
+}
+
+.topbar-title p {
+  margin: 0;
+  color: #9bb9ae;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.admin-live {
+  white-space: nowrap;
+  font-size: 13px;
+  background: rgba(20, 130, 100, .15);
+}
+  /* بطاقات الإحصائيات */
+.section-title {
+  color: #eafff8;
+  margin-bottom: 18px;
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #123e35, #092923);
+  border: 1px solid rgba(69, 230, 193, .22);
+  border-radius: 18px;
+  padding: 20px;
+  transition: .3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: #45e6c1;
+  box-shadow: 0 8px 25px rgba(0, 220, 170, .12);
+}
+
+.stat-icon {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.stat-card small {
+  color: #a8c8bb;
+}
+
+.stat-card p {
+  color: #86aa9d;
+  font-size: 12px;
+  margin-bottom: 0;
+}
 </style>
 
 </head>
@@ -462,33 +527,44 @@ hr {
 
   <div class="admin-content">
     <div class="dashboard-topbar">
-      <div>
-        <small>WIRD / ADMINISTRATION</small>
-        <h2>مركز التحكم</h2>
-      </div>
-            <div class="admin-live">
-        <span class="online-indicator"></span>
-        متصل
-      </div>
+  <div class="topbar-title">
+    <small>WIRD / ADMINISTRATION</small>
+    <h2>مركز التحكم</h2>
+    <p>إدارة تطبيق وِرد ومتابعة خدماته</p>
+  </div>
+
+  <div class="admin-live">
+    <span class="online-indicator"></span>
+    النظام متصل
+  </div>
     </div>
 
     <section id="overview">
-      <h2>نظرة عامة</h2>
-      <div class="grid">
-        <div class="card">
-          <small>عدد الأذكار</small>
-          <div class="stat" id="azkarCount">—</div>
-        </div>
-        <div class="card">
-          <small>حالة قاعدة البيانات</small>
-          <div class="stat" style="font-size:20px" id="dbStatus">—</div>
-        </div>
-        <div class="card">
-          <small>صلاحية الحساب</small>
-          <div class="stat" style="font-size:20px">مدير</div>
-        </div>
-      </div>
-    </section>
+  <h2 class="section-title">نظرة عامة</h2>
+
+  <div class="grid">
+    <div class="card stat-card">
+      <div class="stat-icon">📿</div>
+      <small>عدد الأذكار</small>
+      <div class="stat" id="azkarCount">—</div>
+      <p>إجمالي الأذكار المسجلة</p>
+    </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon">🗄️</div>
+      <small>حالة قاعدة البيانات</small>
+      <div class="stat" style="font-size:20px" id="dbStatus">—</div>
+      <p>حالة الاتصال بالخادم</p>
+    </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon">🛡️</div>
+      <small>صلاحية الحساب</small>
+      <div class="stat" style="font-size:20px">مدير</div>
+      <p>صلاحيات الإدارة مفعّلة</p>
+    </div>
+  </div>
+</section>
 
     <section id="maintenance" class="hidden">
   <div class="card">
