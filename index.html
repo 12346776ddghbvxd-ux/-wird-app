@@ -90,5 +90,89 @@ $('#morningBtn').onclick=()=>{adhkarMode='m';$('#morningBtn').className='btn pri
       .catch(error => console.log("SW error:", error));
   });
   }
+  
+// اتصال قاعدة بيانات وِرد
+const SUPABASE_URL = 'https://fuvycbystciybmhwkkdp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_y3CBdxpJw7-vFBtkDwWeTg_d6yH3X8-';
+
+// تحميل الأذكار من قاعدة البيانات
+let remoteAzkar = null;
+
+async function loadAzkarFromDatabase() {
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/azkar?select=id,text,category,repeat_count,order_num&order=order_num.asc`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+
+    if (!response.ok) throw new Error('Database error');
+
+    remoteAzkar = await response.json();
+    renderAdhkar();
+  } catch (error) {
+    console.log('Azkar loading error:', error);
+  }
+}
+
+// عرض الأذكار
+renderAdhkar = function () {
+  const source = remoteAzkar || adhkar;
+
+  const list = source.map((a, i) => {
+    if (remoteAzkar) {
+      const category = a.category || '';
+      return {
+        i,
+        t: a.text,
+        n: a.repeat_count || 1,
+        kind: category.includes('الصباح') ? 'm'
+          : category.includes('المساء') ? 'e'
+          : 'both',
+        note: category
+      };
+    }
+    return { ...a, i };
+  }).filter(a => a.kind === 'both' || a.kind === adhkarMode);
+
+  $('#adhkarList').innerHTML = list.map(a => {
+    const key = adhkarMode + '-' + a.i;
+    const done = doneState[key] || 0;
+
+    return `<article class="dhikr ${done >= a.n ? 'done' : ''}">
+      <p>${esc(a.t)}</p>
+      ${a.note ? `<div class="ref">${esc(a.note)}</div>` : ''}
+      <div class="dhikrfoot">
+        <span class="muted">التكرار المطلوب: ${a.n.toLocaleString('ar-EG')}</span>
+        <button class="repeat" data-i="${a.i}">
+          ${done >= a.n ? 'اكتمل ✓' : `${done.toLocaleString('ar-EG')} / ${a.n.toLocaleString('ar-EG')} • اضغط للتسجيل`}
+        </button>
+      </div>
+    </article>`;
+  }).join('');
+
+  const completed = list.filter(a =>
+    (doneState[adhkarMode + '-' + a.i] || 0) >= a.n
+  ).length;
+
+  $('#adhkarProgress').textContent = `أتممت ${completed} من ${list.length}`;
+
+  $$('.repeat').forEach(b => {
+    b.onclick = () => {
+      const a = list.find(x => x.i === +b.dataset.i);
+      const key = adhkarMode + '-' + a.i;
+      doneState[key] = Math.min(a.n, (doneState[key] || 0) + 1);
+      localStorage.setItem('wird-adhkar', JSON.stringify(doneState));
+      renderAdhkar();
+    };
+  });
+};
+
+loadAzkarFromDatabase();
+
 </script>
 </body></html>
