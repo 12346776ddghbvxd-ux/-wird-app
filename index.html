@@ -19,6 +19,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 </style>
 </head>
 <body>
+<div id="maintenanceScreen" style="display:none;position:fixed;inset:0;z-index:99999;background:#102d29;color:#f4f1e7;align-items:center;justify-content:center;text-align:center;padding:25px;font-family:Cairo,sans-serif">
+  <div style="max-width:450px">
+    <div style="font-size:55px;color:#d9c18a">۞</div>
+    <h1 style="color:#d9c18a">وِرد</h1>
+    <h2>نعود إليكم قريبًا بإذن الله</h2>
+    <p id="maintenancePublicMessage">تطبيق وِرد يخضع حاليًا للصيانة، سنعود قريبًا بإذن الله.</p>
+  </div>
+</div>
 <div class="wrap">
 <header><div class="brand"><div class="mark">۞</div><div><h1>وِرد</h1><div class="sub">رفيق يومك إلى الطمأنينة</div></div></div><button class="iconbtn" id="themeBtn" aria-label="تغيير الوضع">☾</button></header>
 <section class="hero"><small id="today">يوم جديد، وبداية طيبة</small><h2>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</h2><p>اجعل لك وردًا من الذكر، ونصيبًا من السنة، وموعدًا مع الصلاة.</p></section>
@@ -171,8 +179,40 @@ renderAdhkar = function () {
     };
   });
 };
+async function checkMaintenanceMode() {
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/app_settings?select=key,value&key=in.(maintenance_mode,maintenance_message)`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+
+    if (!response.ok) throw new Error('تعذر قراءة إعدادات الصيانة');
+
+    const rows = await response.json();
+    const settings = Object.fromEntries(
+      rows.map(row => [row.key, row.value])
+    );
+
+    if (settings.maintenance_mode === true) {
+      $('#maintenancePublicMessage').textContent =
+        settings.maintenance_message ||
+        'تطبيق وِرد يخضع حاليًا للصيانة، سنعود قريبًا بإذن الله.';
+
+      $('#maintenanceScreen').style.display = 'flex';
+      $('.wrap').style.display = 'none';
+    }
+  } catch (error) {
+    console.log('Maintenance check error:', error);
+  }
+}
 
 loadAzkarFromDatabase();
+checkMaintenanceMode();
 
 </script>
 </body></html>
