@@ -44,6 +44,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 <section class="panel" id="adhkar"><div class="card"><h3>أذكار الصباح والمساء</h3><div class="cityrow"><button class="btn primary" id="morningBtn">أذكار الصباح</button><button class="btn" id="eveningBtn">أذكار المساء</button><span class="muted" id="adhkarProgress"></span></div><div class="adhkar-list" id="adhkarList"></div><div class="note">هذه مجموعة أذكار مأثورة مشهورة مع عدد التكرار. يمكنك تعليم كل ذكر بعد إتمامه؛ وتُحفظ حالة التقدم على جهازك.</div></div></section>
 <div class="foot">وِرد • صُمم ليكون بسيطًا وهادئًا — البيانات الخارجية تحتاج اتصالًا بالإنترنت.</div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // Theme
@@ -215,5 +218,5 @@ loadAzkarFromDatabase();
 checkMaintenanceMode();
 
 </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
 </body></html>
