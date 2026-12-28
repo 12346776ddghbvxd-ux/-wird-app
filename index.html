@@ -225,6 +225,66 @@ fetch(`${SUPABASE_URL}/rest/v1/app_visits`, {
   body: JSON.stringify({})
 }).catch(error => console.log('Visit logging error:', error));
 
+// تسجيل الجهاز بشكل مجهول
+async function registerDevice() {
+  try {
+    const deviceIdKey = 'wird_device_id';
+    let deviceId = localStorage.getItem(deviceIdKey);
+
+    if (!deviceId) {
+      deviceId = crypto.randomUUID();
+      localStorage.setItem(deviceIdKey, deviceId);
+    }
+
+    const ua = navigator.userAgent;
+
+    const deviceType = /Mobi|Android|iPhone/i.test(ua)
+      ? 'Mobile' : 'Desktop';
+
+    const osName = /Android/i.test(ua) ? 'Android'
+      : /iPhone|iPad/i.test(ua) ? 'iOS'
+      : /Windows/i.test(ua) ? 'Windows'
+      : /Mac OS/i.test(ua) ? 'macOS'
+      : 'Other';
+
+    const browserName = /Edg/i.test(ua) ? 'Edge'
+      : /Chrome/i.test(ua) ? 'Chrome'
+      : /Firefox/i.test(ua) ? 'Firefox'
+      : /Safari/i.test(ua) ? 'Safari'
+      : 'Other';
+
+    const isInstalled =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      navigator.standalone === true;
+
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/app_devices`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        device_id: deviceId,
+        device_type: deviceType,
+        os_name: osName,
+        browser_name: browserName,
+        is_installed: isInstalled,
+        last_seen: new Date().toISOString()
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+  } catch (error) {
+    console.log('Device registration error:', error);
+  }
+}
+
+registerDevice();
 loadAzkarFromDatabase();
 checkMaintenanceMode();
 
