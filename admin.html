@@ -7,23 +7,234 @@
 <meta name="theme-color" content="#102d29">
 <title>وِرد | لوحة الإدارة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0d211e;color:#f4f1e7;font-family:Arial,sans-serif}
-header{padding:22px;background:#153a32;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:23px;margin:0;color:#d9c18a}
-main{max-width:1050px;margin:auto;padding:20px}
-.card{background:#19352f;border:1px solid #315047;border-radius:16px;padding:20px;margin-bottom:16px}
-input{width:100%;padding:14px;margin:8px 0;background:#102923;color:white;border:1px solid #45675a;border-radius:9px}
-button{padding:12px 18px;border:0;border-radius:9px;background:#c8ad70;color:#142b24;font-weight:bold;cursor:pointer}
-button.secondary{background:#29483e;color:white}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.stat{font-size:28px;color:#e3c88d;margin-top:12px}
-small{color:#b8c9bd}
-.hidden{display:none}
-#message{padding:12px;color:#e5c98c}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #061b19;
+  --panel: rgba(13, 48, 42, .82);
+  --border: rgba(64, 220, 179, .22);
+  --green: #19d9a0;
+  --cyan: #28d9e8;
+  --gold: #e8c878;
+  --purple: #a77bff;
+  --text: #effff8;
+  --muted: #9bbdb0;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% 0%, #124c3b 0%, transparent 35%),
+    radial-gradient(ellipse at 90% 30%, #102d48 0%, transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  direction: rtl;
+}
+
+header {
+  padding: 20px 28px;
+  background: rgba(4, 27, 24, .85);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 5px 30px rgba(0,0,0,.2);
+}
+
+h1 {
+  font-size: 25px;
+  margin: 0;
+  color: var(--green);
+  text-shadow: 0 0 18px rgba(25,217,160,.35);
+}
+
+h2, h3 {
+  color: #d9fff0;
+}
+
+main {
+  max-width: 1450px;
+  margin: auto;
+  padding: 26px;
+}
+
+.card {
+  background: linear-gradient(
+    145deg,
+    rgba(20, 66, 55, .85),
+    rgba(8, 35, 33, .92)
+  );
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow:
+    0 12px 35px rgba(0,0,0,.22),
+    inset 0 1px rgba(255,255,255,.04);
+  backdrop-filter: blur(16px);
+  transition: .25s ease;
+}
+
+.card:hover {
+  border-color: rgba(25,217,160,.48);
+  box-shadow: 0 12px 35px rgba(0,0,0,.25),
+              0 0 18px rgba(25,217,160,.08);
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0 15px;
+  background: rgba(3, 25, 23, .85);
+  color: var(--text);
+  border: 1px solid #285b4d;
+  border-radius: 11px;
+  outline: none;
+  font-size: 15px;
+  transition: .2s;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(25,217,160,.12);
+}
+
+textarea {
+  resize: vertical;
+}
+
+select option {
+  background: #0b2923;
+  color: white;
+}
+
+label {
+  color: #bcebd7;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+button {
+  padding: 12px 19px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 11px;
+  background: linear-gradient(135deg, #19d9a0, #0b987b);
+  color: #03251c;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s ease;
+  margin: 4px;
+  box-shadow: 0 5px 16px rgba(25,217,160,.13);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 7px 22px rgba(25,217,160,.22);
+}
+
+button.secondary {
+  background: linear-gradient(135deg, #244d50, #183a42);
+  color: #d9faff;
+  border-color: rgba(40,217,232,.2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.stat {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--green);
+  margin-top: 14px;
+  text-shadow: 0 0 18px rgba(25,217,160,.25);
+}
+
+small {
+  color: var(--muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+#message {
+  padding: 12px;
+  color: var(--gold);
+}
+
+nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+  padding: 12px;
+  background: rgba(4,28,25,.65);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+nav button {
+  background: rgba(24, 65, 55, .8);
+  color: #d8f8e9;
+  box-shadow: none;
+}
+
+nav button:hover {
+  background: #087e63;
+  color: white;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 16px;
+  }
+
+  main {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 15px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat {
+    font-size: 25px;
+  }
+
+  nav button {
+    flex: 1 1 auto;
+  }
+}
 </style>
+
 </head>
 <body>
 
@@ -49,11 +260,48 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
       <small id="adminStatus">جاري التحقق من صلاحياتك...</small>
     </div>
 
+    
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">۞</div>
+      <h2>وِرد</h2>
+      <small>CONTROL CENTER</small>
+    </div>
+
+    <p class="sidebar-label">القائمة الرئيسية</p>
+
     <nav>
-      <button onclick="showSection('overview')">الرئيسية</button>
-      <button onclick="showSection('maintenance')">حالة التطبيق</button>
-      <button onclick="showSection('content')">المحتوى</button>
+      <button onclick="showSection('overview')">
+        <span>⌂</span> الرئيسية
+      </button>
+      <button onclick="showSection('maintenance')">
+        <span>⚙</span> حالة التطبيق
+      </button>
+      <button onclick="showSection('content')">
+        <span>▤</span> إدارة المحتوى
+      </button>
     </nav>
+
+    <div class="sidebar-bottom">
+      <div class="online-indicator"></div>
+      <small>نظام وِرد متصل</small>
+    </div>
+  </aside>
+
+  <div class="admin-content">
+    <div class="dashboard-topbar">
+      <div>
+        <small>WIRD / ADMINISTRATION</small>
+        <h2>مركز التحكم</h2>
+      </div>
+      <div class="admin-live">
+        <span class="online-indicator"></span>
+        متصل
+      </div>
+    </div>
+</div>
+
 
     <section id="overview">
       <h2>نظرة عامة</h2>
@@ -160,6 +408,14 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
     <button onclick="loadCategories()">🔄 تحديث التصنيفات</button>
     <div id="categoriesList"></div>
   </div>
+</section>
+
+<footer class="admin-footer">
+  Developed By Ahmed @ V_7_7_07
+</footer>
+
+</div>
+</div>
 </section>
 
 </main>
