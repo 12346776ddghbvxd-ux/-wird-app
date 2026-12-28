@@ -1,0 +1,14 @@
+
+{
+  "name": "وِرد - رفيق يومك إلى الطمأنينة",
+  "short_name": "وِرد",
+  "description": "الأذكار والأحاديث ومواقيت الصلاة والمسبحة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f4eb",
+  "theme_color": "#145747"
+}
