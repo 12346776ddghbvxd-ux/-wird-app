@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102d29">
+<title>وِرد | لوحة الإدارة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d211e;color:#f4f1e7;font-family:Arial,sans-serif}
+header{padding:22px;background:#153a32;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:23px;margin:0;color:#d9c18a}
+main{max-width:1050px;margin:auto;padding:20px}
+.card{background:#19352f;border:1px solid #315047;border-radius:16px;padding:20px;margin-bottom:16px}
+input{width:100%;padding:14px;margin:8px 0;background:#102923;color:white;border:1px solid #45675a;border-radius:9px}
+button{padding:12px 18px;border:0;border-radius:9px;background:#c8ad70;color:#142b24;font-weight:bold;cursor:pointer}
+button.secondary{background:#29483e;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stat{font-size:28px;color:#e3c88d;margin-top:12px}
+small{color:#b8c9bd}
+.hidden{display:none}
+#message{padding:12px;color:#e5c98c}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>وِرد | مركز الإدارة</h1>
+  <button id="logout" class="secondary hidden">تسجيل الخروج</button>
+</header>
+
+<main>
+  <section id="login" class="card">
+    <h2>تسجيل دخول المدير</h2>
+    <p><small>هذه المنطقة مخصصة للإدارة فقط</small></p>
+    <input id="email" type="email" placeholder="البريد الإلكتروني">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <button id="loginBtn">دخول لوحة التحكم</button>
+    <div id="message"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2>أهلاً بك في إدارة وِرد</h2>
+      <p>مركز التحكم الرئيسي بالتطبيق.</p>
+      <small id="adminStatus">جاري التحقق من صلاحياتك...</small>
+    </div>
+
+    <nav>
+      <button onclick="showSection('overview')">الرئيسية</button>
+      <button onclick="showSection('maintenance')">حالة التطبيق</button>
+      <button onclick="showSection('content')">المحتوى</button>
+    </nav>
+
+    <section id="overview">
+      <h2>نظرة عامة</h2>
+      <div class="grid">
+        <div class="card">
+          <small>عدد الأذكار</small>
+          <div class="stat" id="azkarCount">—</div>
+        </div>
+        <div class="card">
+          <small>حالة قاعدة البيانات</small>
+          <div class="stat" style="font-size:20px" id="dbStatus">—</div>
+        </div>
+        <div class="card">
+          <small>صلاحية الحساب</small>
+          <div class="stat" style="font-size:20px">مدير</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maintenance" class="hidden">
+      <div class="card">
+        <h2>التحكم في حالة التطبيق</h2>
+        <p>إعداد وضع الصيانة سيُفعّل بعد تجهيز جدول إعدادات التطبيق وربطه بالموقع.</p>
+        <button disabled>تفعيل وضع الصيانة — قيد التجهيز</button>
+      </div>
+    </section>
+
+    <section id="content" class="hidden">
+      <div class="card">
+        <h2>إدارة المحتوى</h2>
+        <p>سنضيف هنا أدوات إضافة الأذكار وتعديلها وحذفها في المرحلة التالية.</p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://fuvycbystciybmhwkkdp.supabase.co';
+
+// ضع هنا نفس مفتاح sb_publishable الموجود في index.html
+const SUPABASE_KEY = 'sb_publishable_y3CBdxpJw7-vFBtkDwWeTg_d6yH3X8-';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function showSection(name) {
+  ['overview','maintenance','content'].forEach(section => {
+    $(section).classList.toggle('hidden', section !== name);
+  });
+}
+
+async function openDashboard(user) {
+  const { data: isAdmin, error } = await db.rpc('is_admin');
+
+  if (error || isAdmin !== true) {
+    await db.auth.signOut();
+    $('message').textContent = 'هذا الحساب ليس لديه صلاحية الإدارة.';
+    $('login').classList.remove('hidden');
+    $('dashboard').classList.add('hidden');
+    return;
+  }
+
+  $('login').classList.add('hidden');
+  $('dashboard').classList.remove('hidden');
+  $('logout').classList.remove('hidden');
+  $('adminStatus').textContent = 'تم التحقق من صلاحيات المدير بنجاح';
+
+  const { count, error: countError } = await db
+    .from('azkar')
+    .select('*', { count: 'exact', head: true });
+
+  $('azkarCount').textContent =
+    countError ? 'تعذر التحميل' : count;
+
+  $('dbStatus').textContent =
+    countError ? 'غير متاحة' : 'متصلة';
+}
+
+$('loginBtn').onclick = async () => {
+  $('message').textContent = 'جاري تسجيل الدخول...';
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $('email').value.trim(),
+    password: $('password').value
+  });
+
+  if (error) {
+    $('message').textContent = 'تعذر الدخول. راجع بيانات الحساب.';
+    return;
+  }
+
+  await openDashboard(data.user);
+};
+
+$('logout').onclick = async () => {
+  await db.auth.signOut();
+  location.reload();
+};
+
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+  if (data.session) await openDashboard(data.session.user);
+}
+
+checkSession();
+</script>
+</body>
+</html>
