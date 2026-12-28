@@ -207,7 +207,7 @@ async function checkMaintenanceMode() {
       $('.wrap').style.display = 'none';
     }
   } catch (error) {
-    console.log('Maintenance check error:', error);
+    alert('خطأ الصيانة: ' + error.message);
   }
 }
 
