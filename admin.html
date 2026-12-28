@@ -121,6 +121,10 @@ function showSection(name) {
   ['overview','maintenance','content'].forEach(section => {
     $(section).classList.toggle('hidden', section !== name);
   });
+
+  if (name === 'maintenance') {
+    loadMaintenanceSettings();
+  }
 }
 
 async function openDashboard(user) {
