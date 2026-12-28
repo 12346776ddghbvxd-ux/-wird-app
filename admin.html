@@ -177,6 +177,59 @@ async function checkSession() {
 }
 
 checkSession();
+  async function loadMaintenanceSettings() {
+  const { data, error } = await db
+    .from('app_settings')
+    .select('key,value')
+    .in('key', ['maintenance_mode', 'maintenance_message']);
+
+  if (error) {
+    $('maintenanceStatus').textContent = 'تعذر تحميل الحالة';
+    $('maintenanceResult').textContent = error.message;
+    return;
+  }
+
+  const settings = Object.fromEntries(
+    data.map(item => [item.key, item.value])
+  );
+
+  const active = settings.maintenance_mode === true;
+
+  $('maintenanceStatus').textContent =
+    active ? 'وضع الصيانة مفعّل' : 'التطبيق يعمل';
+
+  $('maintenanceMessage').value =
+    settings.maintenance_message ||
+    'تطبيق وِرد يخضع حاليًا للصيانة، سنعود قريبًا بإذن الله.';
+}
+
+async function setMaintenance(active) {
+  const message = $('maintenanceMessage').value.trim() ||
+    'تطبيق وِرد يخضع حاليًا للصيانة، سنعود قريبًا بإذن الله.';
+
+  $('maintenanceResult').textContent = 'جارٍ الحفظ...';
+
+  const { error } = await db.from('app_settings').upsert([
+    { key: 'maintenance_mode', value: active },
+    { key: 'maintenance_message', value: message }
+  ], { onConflict: 'key' });
+
+  if (error) {
+    $('maintenanceResult').textContent =
+      'فشل الحفظ: ' + error.message;
+    return;
+  }
+
+  $('maintenanceStatus').textContent =
+    active ? 'وضع الصيانة مفعّل' : 'التطبيق يعمل';
+
+  $('maintenanceResult').textContent =
+    active ? 'تم تفعيل وضع الصيانة في الإعدادات.' :
+    'تم إيقاف وضع الصيانة.';
+}
+
+$('enableMaintenance').onclick = () => setMaintenance(true);
+$('disableMaintenance').onclick = () => setMaintenance(false);
 </script>
 </body>
 </html>
