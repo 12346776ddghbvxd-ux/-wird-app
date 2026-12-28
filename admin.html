@@ -74,12 +74,26 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
     </section>
 
     <section id="maintenance" class="hidden">
-      <div class="card">
-        <h2>التحكم في حالة التطبيق</h2>
-        <p>إعداد وضع الصيانة سيُفعّل بعد تجهيز جدول إعدادات التطبيق وربطه بالموقع.</p>
-        <button disabled>تفعيل وضع الصيانة — قيد التجهيز</button>
-      </div>
-    </section>
+  <div class="card">
+    <h2>🛠️ التحكم في حالة التطبيق</h2>
+    <p>من هنا تقدر تتحكم في حالة التطبيق ورسالة الصيانة.</p>
+
+    <div class="card">
+      <small>حالة التطبيق الحالية</small>
+      <h2 id="maintenanceStatus">جاري التحميل...</h2>
+    </div>
+
+    <label>رسالة الصيانة التي ستظهر للمستخدمين:</label>
+    <textarea id="maintenanceMessage"
+      style="width:100%;min-height:110px;padding:14px;margin:12px 0;background:#102923;color:white;border:1px solid #45675a;border-radius:9px;resize:vertical"
+      placeholder="اكتب رسالة الصيانة هنا"></textarea>
+
+    <button id="enableMaintenance">تفعيل وضع الصيانة</button>
+    <button id="disableMaintenance" class="secondary">إعادة تشغيل التطبيق</button>
+
+    <p id="maintenanceResult"></p>
+  </div>
+</section>
 
     <section id="content" class="hidden">
       <div class="card">
