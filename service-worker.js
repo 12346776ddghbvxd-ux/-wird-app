@@ -1,10 +1,12 @@
 
-const CACHE_NAME = "wird-v1";
+const CACHE_NAME = "wird-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./wird-icon-192.png",
+  "./wird-icon-512.png"
 ];
 
 self.addEventListener("install", event => {
@@ -20,8 +22,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
+        keys.filter(key => key.startsWith("wird-") && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     )
