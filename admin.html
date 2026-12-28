@@ -274,7 +274,28 @@ hr {
 .sidebar nav button {
   width: 100%;
   text-align: right;
-  margin: 4px 0;
+  margin: 5px 0;
+  padding: 15px;
+  border: 1px solid #087d68;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #06483d, #092d29);
+  color: #eafff8;
+  font-size: 16px;
+  transition: .3s;
+}
+  .sidebar nav button:hover,
+.sidebar nav button:focus {
+  background: linear-gradient(135deg, #087d68, #0b5b50);
+  border-color: #45e6c1;
+  box-shadow: 0 0 12px rgba(69, 230, 193, .25);
+}
+
+  .sidebar nav button.active {
+  background: linear-gradient(135deg, #0b806c, #075447);
+  border-color: #65f5cf;
+  box-shadow: 0 0 15px rgba(69, 230, 193, .3);
+  color: #ffffff;
+  font-weight: bold;
 }
 
 .sidebar-bottom {
@@ -420,16 +441,18 @@ hr {
     <p class="sidebar-label">القائمة الرئيسية</p>
 
     <nav>
-      <button onclick="showSection('overview')">
-        <span>⌂</span> الرئيسية
-      </button>
-      <button onclick="showSection('maintenance')">
-        <span>⚙</span> حالة التطبيق
-      </button>
-      <button onclick="showSection('content')">
-        <span>▤</span> إدارة المحتوى
-      </button>
-    </nav>
+  <button class="active" onclick="showSection('overview')">
+    <span>⌂</span> الرئيسية
+  </button>
+
+  <button onclick="showSection('maintenance')">
+    <span>⚙</span> حالة التطبيق
+  </button>
+
+  <button onclick="showSection('content')">
+    <span>▤</span> إدارة المحتوى
+  </button>
+</nav>
 
     <div class="sidebar-bottom">
       <div class="online-indicator"></div>
@@ -583,6 +606,13 @@ const $ = id => document.getElementById(id);
 function showSection(name) {
   ['overview','maintenance','content'].forEach(section => {
     $(section).classList.toggle('hidden', section !== name);
+  });
+
+  document.querySelectorAll('.sidebar nav button').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.getAttribute('onclick').includes(name)
+    );
   });
 
   if (name === 'maintenance') {
