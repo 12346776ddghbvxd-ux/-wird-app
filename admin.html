@@ -95,13 +95,45 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
   </div>
 </section>
 
-    <section id="content" class="hidden">
-      <div class="card">
-        <h2>إدارة المحتوى</h2>
-        <p>سنضيف هنا أدوات إضافة الأذكار وتعديلها وحذفها في المرحلة التالية.</p>
-      </div>
-    </section>
-  </section>
+    
+<section id="content" class="hidden">
+  <div class="card">
+    <h2>📿 إدارة الأذكار</h2>
+    <p>إضافة الأذكار وتعديلها وحذفها مباشرة من قاعدة البيانات.</p>
+
+    <input type="hidden" id="azkarId">
+
+    <label>نص الذكر</label>
+    <textarea id="azkarText" placeholder="اكتب نص الذكر هنا" style="width:100%;min-height:90px"></textarea>
+
+    <label>التصنيف</label>
+    <input id="azkarCategory" placeholder="مثال: أذكار الصباح">
+
+    <label>عدد مرات التكرار</label>
+    <input id="azkarRepeat" type="number" value="1">
+
+    <label>الترتيب</label>
+    <input id="azkarOrder" type="number" value="1">
+
+    <label>ملاحظة</label>
+    <input id="azkarNote" placeholder="ملاحظة اختيارية">
+
+    <label>المصدر</label>
+    <input id="azkarSource" placeholder="مصدر الذكر">
+
+    <button onclick="saveAzkar()">💾 حفظ الذكر</button>
+    <button class="secondary" onclick="clearAzkarForm()">إلغاء التعديل</button>
+
+    <p id="azkarAdminResult"></p>
+  </div>
+
+  <div class="card">
+    <h2>📚 الأذكار الموجودة</h2>
+    <button onclick="loadAzkarAdmin()">🔄 تحديث القائمة</button>
+    <div id="azkarAdminList"></div>
+  </div>
+</section>
+
 </main>
 
 <script>
@@ -122,9 +154,12 @@ function showSection(name) {
     $(section).classList.toggle('hidden', section !== name);
   });
 
-  if (name === 'maintenance') {
-    loadMaintenanceSettings();
-  }
+if (name === 'maintenance') {
+  loadMaintenanceSettings();
+}
+
+if (name === 'content') {
+  loadAzkarAdmin();
 }
 
 async function openDashboard(user) {
@@ -234,6 +269,125 @@ async function setMaintenance(active) {
 
 $('enableMaintenance').onclick = () => setMaintenance(true);
 $('disableMaintenance').onclick = () => setMaintenance(false);
+
+  // ===============================
+// إدارة الأذكار
+// ===============================
+
+async function loadAzkarAdmin() {
+  const { data, error } = await db
+    .from('azkar')
+    .select('*')
+    .order('order_num', { ascending: true });
+
+  if (error) {
+    $('azkarAdminResult').textContent = 'خطأ: ' + error.message;
+    return;
+  }
+
+  const list = $('azkarAdminList');
+
+  list.innerHTML = data.map(item => `
+    <div class="card" style="margin:12px 0">
+      <h3>${escapeHTML(item.text)}</h3>
+      <p>التصنيف: ${escapeHTML(item.category || '')}</p>
+      <p>التكرار: ${item.repeat_count || 1}</p>
+      <button onclick="editAzkar(${item.id})">تعديل</button>
+      <button class="secondary" onclick="deleteAzkar(${item.id})">حذف</button>
+    </div>
+  `).join('');
+
+  window.azkarAdminData = data;
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+async function saveAzkar() {
+  const id = $('azkarId').value;
+  const item = {
+    text: $('azkarText').value.trim(),
+    category: $('azkarCategory').value.trim(),
+    repeat_count: Number($('azkarRepeat').value) || 1,
+    order_num: Number($('azkarOrder').value) || 1,
+    note: $('azkarNote').value.trim(),
+    source: $('azkarSource').value.trim()
+  };
+
+  if (!item.text || !item.category) {
+    $('azkarAdminResult').textContent =
+      'اكتب نص الذكر والتصنيف أولاً.';
+    return;
+  }
+
+  if (id) {
+    const { error } = await db.from('azkar').update(item).eq('id', id);
+    if (error) {
+      $('azkarAdminResult').textContent = error.message;
+      return;
+    }
+  } else {
+    const { error } = await db.from('azkar').insert({
+      ...item,
+      created_at: new Date().toISOString()
+    });
+
+    if (error) {
+      $('azkarAdminResult').textContent = error.message;
+      return;
+    }
+  }
+
+  $('azkarAdminResult').textContent = 'تم الحفظ بنجاح.';
+  clearAzkarForm();
+  loadAzkarAdmin();
+}
+
+function editAzkar(id) {
+  const item = window.azkarAdminData.find(x => x.id === id);
+  if (!item) return;
+
+  $('azkarId').value = item.id;
+  $('azkarText').value = item.text || '';
+  $('azkarCategory').value = item.category || '';
+  $('azkarRepeat').value = item.repeat_count || 1;
+  $('azkarOrder').value = item.order_num || 1;
+  $('azkarNote').value = item.note || '';
+  $('azkarSource').value = item.source || '';
+
+  $('azkarAdminResult').textContent = 'أنت تعدّل ذكرًا موجودًا.';
+}
+
+async function deleteAzkar(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا الذكر؟')) return;
+
+  const { error } = await db.from('azkar').delete().eq('id', id);
+
+  if (error) {
+    $('azkarAdminResult').textContent = error.message;
+    return;
+  }
+
+  $('azkarAdminResult').textContent = 'تم حذف الذكر.';
+  loadAzkarAdmin();
+}
+
+function clearAzkarForm() {
+  $('azkarId').value = '';
+  $('azkarText').value = '';
+  $('azkarCategory').value = '';
+  $('azkarRepeat').value = 1;
+  $('azkarOrder').value = 1;
+  $('azkarNote').value = '';
+  $('azkarSource').value = '';
+}
 </script>
 </body>
 </html>
