@@ -565,6 +565,14 @@ hr {
     </div>
   </div>
 </section>
+    <section class="card stat-card" id="systemActivity">
+  <div class="stat-icon">📊</div>
+  <h3>حالة النظام</h3>
+<p><span class="online-indicator"></span> لوحة الإدارة متصلة</p>
+  <p>لوحة الإدارة تعمل بنجاح.</p>
+  <small>آخر تحديث للصفحة</small>
+  <div class="stat" id="lastAdminVisit">—</div>
+    </section>
 
     <section id="maintenance" class="hidden">
   <div class="card">
@@ -700,7 +708,19 @@ function showSection(name) {
     loadCategories();
   }
 }
+function updateLastAdminVisit() {
+  const now = new Date();
 
+  $('lastAdminVisit').textContent =
+    now.toLocaleTimeString('ar-EG', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+}
+
+updateLastAdminVisit();
+setInterval(updateLastAdminVisit, 60000);
+  
 async function openDashboard(user) {
   const { data: isAdmin, error } = await db.rpc('is_admin');
 
