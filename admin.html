@@ -154,12 +154,13 @@ function showSection(name) {
     $(section).classList.toggle('hidden', section !== name);
   });
 
-if (name === 'maintenance') {
-  loadMaintenanceSettings();
-}
+  if (name === 'maintenance') {
+    loadMaintenanceSettings();
+  }
 
-if (name === 'content') {
-  loadAzkarAdmin();
+  if (name === 'content') {
+    loadAzkarAdmin();
+  }
 }
 
 async function openDashboard(user) {
