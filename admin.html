@@ -233,6 +233,154 @@ hr {
     flex: 1 1 auto;
   }
 }
+  /* ===== لوحة التحكم ===== */
+
+.admin-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  min-height: 70vh;
+}
+
+.sidebar {
+  width: 230px;
+  min-width: 230px;
+  padding: 16px;
+  background: rgba(4, 35, 30, .92);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.sidebar-brand {
+  text-align: center;
+  padding: 12px 5px 20px;
+}
+
+.brand-icon {
+  font-size: 42px;
+  color: var(--green);
+}
+
+.sidebar-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar nav button {
+  width: 100%;
+  text-align: right;
+  margin: 4px 0;
+}
+
+.sidebar-bottom {
+  margin-top: 20px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.online-indicator {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-left: 7px;
+}
+
+.admin-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-live {
+  color: var(--green);
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.admin-footer {
+  text-align: center;
+  direction: ltr;
+  padding: 22px 8px;
+  margin-top: 25px;
+  color: var(--green);
+  border-top: 1px solid var(--border);
+  font-weight: bold;
+}
+
+/* ===== تحسين الموبايل ===== */
+
+@media (max-width: 700px) {
+  .admin-layout {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .sidebar-brand {
+    padding: 5px;
+  }
+
+  .brand-icon {
+    font-size: 30px;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .sidebar nav button {
+    flex: 1 1 100%;
+    margin: 2px 0;
+  }
+
+  .admin-content {
+    width: 100%;
+  }
+
+  .dashboard-topbar {
+    align-items: flex-start;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat {
+    font-size: 23px;
+  }
+
+  .admin-footer {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 
 </head>
@@ -295,13 +443,11 @@ hr {
         <small>WIRD / ADMINISTRATION</small>
         <h2>مركز التحكم</h2>
       </div>
-      <div class="admin-live">
+            <div class="admin-live">
         <span class="online-indicator"></span>
         متصل
       </div>
     </div>
-</div>
-
 
     <section id="overview">
       <h2>نظرة عامة</h2>
