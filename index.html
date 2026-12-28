@@ -214,6 +214,17 @@ async function checkMaintenanceMode() {
   }
 }
 
+fetch(`${SUPABASE_URL}/rest/v1/app_visits`, {
+  method: 'POST',
+  headers: {
+    apikey: SUPABASE_KEY,
+    Authorization: `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    Prefer: 'return=minimal'
+  },
+  body: JSON.stringify({})
+}).catch(error => console.log('Visit logging error:', error));
+
 loadAzkarFromDatabase();
 checkMaintenanceMode();
 
