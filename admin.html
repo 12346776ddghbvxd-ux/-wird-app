@@ -718,7 +718,7 @@ const db = window.supabase.createClient(
 
 const $ = id => document.getElementById(id);
 
-function showSection(name) {
+async function showSection(name) {
   ['overview','maintenance','content'].forEach(section => {
     $(section).classList.toggle('hidden', section !== name);
   });
@@ -731,12 +731,12 @@ function showSection(name) {
   });
 
   if (name === 'overview') {
-  loadDeviceStats();
-}
+    await loadDeviceStats();
+  }
 
-if (name === 'maintenance') {
-  loadMaintenanceSettings();
-}
+  if (name === 'maintenance') {
+    loadMaintenanceSettings();
+  }
 
   if (name === 'content') {
     loadAzkarAdmin();
