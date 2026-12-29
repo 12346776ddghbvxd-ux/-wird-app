@@ -237,6 +237,13 @@ async function registerDevice() {
     }
 
     const ua = navigator.userAgent;
+    const deviceName = /Android/i.test(ua)
+  ? (ua.match(/;\s*([^;)]+)\s*Build\//i)?.[1] || 'Android Device')
+  : /iPhone/i.test(ua) ? 'iPhone'
+  : /iPad/i.test(ua) ? 'iPad'
+  : /Windows/i.test(ua) ? 'Windows PC'
+  : /Macintosh/i.test(ua) ? 'Mac'
+  : 'جهاز غير معروف';
 
     const deviceType = /Mobi|Android|iPhone/i.test(ua)
       ? 'Mobile' : 'Desktop';
@@ -271,7 +278,8 @@ async function registerDevice() {
           p_device_type: deviceType,
           p_os_name: osName,
           p_browser_name: browserName,
-          p_is_installed: isInstalled
+          p_is_installed: isInstalled,
+          p_device_name: deviceName
         })
       }
     );
