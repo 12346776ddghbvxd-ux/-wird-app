@@ -257,7 +257,28 @@ async function registerDevice() {
       window.matchMedia('(display-mode: standalone)').matches ||
       navigator.standalone === true;
 
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/app_devices`, {
+    const response = await fetch(
+  `${SUPABASE_URL}/rest/v1/rpc/register_app_device`,
+  {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      p_device_id: deviceId,
+      p_device_type: deviceType,
+      p_os_name: osName,
+      p_browser_name: browserName,
+      p_is_installed: isInstalled
+    })
+  }
+);
+
+if (!response.ok) {
+  throw new Error(await response.text());
+}
       method: 'POST',
       headers: {
         apikey: SUPABASE_KEY,
