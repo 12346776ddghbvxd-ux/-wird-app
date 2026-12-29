@@ -59,4 +59,47 @@ self.addEventListener("fetch", event => {
       cached || fetch(event.request)
     )
   );
+  // استقبال الإشعارات
+self.addEventListener('push', event => {
+  let data = {};
+
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch {
+      data = { body: event.data.text() };
+    }
+  }
+
+  const title = data.title || 'وِرد';
+
+  const options = {
+    body: data.body || 'لديك إشعار جديد من وِرد',
+    icon: './wird-icon-192.png',
+    badge: './wird-icon-192.png',
+    data: {
+      url: data.url || './'
+    }
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(title, options)
+  );
 });
+
+// عند الضغط على الإشعار
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  const targetUrl = new URL(
+    event.notification.data.url || './',
+    self.location.origin
+  );
+
+  if (targetUrl.origin !== self.location.origin) return;
+
+  event.waitUntil(
+    self.clients.openWindow(targetUrl.href)
+  );
+});
+
