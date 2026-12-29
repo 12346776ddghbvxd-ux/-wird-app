@@ -622,7 +622,8 @@ hr {
         <thead>
           <tr>
             <th>معرّف الجهاز</th>
-<th>نوع الجهاز</th>
+<th>اسم الجهاز</th>
+<th>نوع الجهاز</th>>
 <th>النظام</th>
 <th>المتصفح</th>
 <th>التثبيت</th>
@@ -994,13 +995,13 @@ async function loadDeviceStats() {
 
   const { data, error } = await db
     .from('app_devices')
-    .select('device_id, device_type, os_name, browser_name, is_installed, first_seen, last_seen')
+    .select('device_id, device_name, device_type, os_name, browser_name, is_installed, first_seen, last_seen')
     .order('last_seen', { ascending: false });
 
   if (error) {
     table.innerHTML = `
       <tr>
-        <td colspan="7">خطأ في تحميل الأجهزة</td>
+        <td colspan="8">خطأ في تحميل الأجهزة</td>
       </tr>
     `;
     console.error('Devices table error:', error);
@@ -1011,7 +1012,7 @@ async function loadDeviceStats() {
   if (!data || data.length === 0) {
     table.innerHTML = `
       <tr>
-        <td colspan="7">لا توجد أجهزة مسجلة حتى الآن</td>
+        <td colspan="8">لا توجد أجهزة مسجلة حتى الآن</td>
       </tr>
     `;
     return;
@@ -1036,6 +1037,7 @@ table.innerHTML = data.map(device => `
   style="cursor:pointer"
 >
     <td style="font-size:11px">${safe(device.device_id)}</td>
+<td>${safe(device.device_name || device.device_type)}</td>
     <td>${safe(device.device_type)}</td>
     <td>${safe(device.os_name)}</td>
     <td>${safe(device.browser_name)}</td>
@@ -1091,7 +1093,8 @@ function escapeHTML(value) {
 
   content.innerHTML = `
     <p><strong>معرّف الجهاز:</strong><br>${safe(device.device_id)}</p>
-    <p><strong>نوع الجهاز:</strong> ${safe(device.device_type)}</p>
+    <p><strong>اسم الجهاز:</strong> ${safe(device.device_name || 'غير معروف')}</p>
+<p><strong>نوع الجهاز:</strong> ${safe(device.device_type)}</p>
     <p><strong>نظام التشغيل:</strong> ${safe(device.os_name)}</p>
     <p><strong>المتصفح:</strong> ${safe(device.browser_name)}</p>
     <p><strong>حالة التثبيت:</strong> ${device.is_installed ? 'مثبت' : 'متصفح'}</p>
