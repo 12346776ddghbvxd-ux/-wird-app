@@ -59,6 +59,7 @@ self.addEventListener("fetch", event => {
       cached || fetch(event.request)
     )
   );
+  });
   // استقبال الإشعارات
 self.addEventListener('push', event => {
   let data = {};
