@@ -277,8 +277,18 @@ async function registerDevice() {
     );
 
     if (!response.ok) {
-      throw new Error(await response.text());
-    }
+  throw new Error(await response.text());
+}
+
+if (window.wirdHeartbeat) {
+  clearInterval(window.wirdHeartbeat);
+}
+
+window.wirdHeartbeat = setInterval(() => {
+  if (document.visibilityState === 'visible') {
+    registerDevice();
+  }
+}, 2 * 60 * 1000);
 
   } catch (error) {
     alert('Device registration error: ' + error.message);
