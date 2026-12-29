@@ -237,13 +237,18 @@ async function registerDevice() {
     }
 
     const ua = navigator.userAgent;
-    const deviceName = /Android/i.test(ua)
-  ? (ua.match(/;\s*([^;)]+)\s*Build\//i)?.[1] || 'Android Device')
-  : /iPhone/i.test(ua) ? 'iPhone'
-  : /iPad/i.test(ua) ? 'iPad'
-  : /Windows/i.test(ua) ? 'Windows PC'
-  : /Macintosh/i.test(ua) ? 'Mac'
-  : 'جهاز غير معروف';
+    let deviceName = 'Android Device';
+
+if (navigator.userAgentData) {
+  const info = await navigator.userAgentData.getHighEntropyValues([
+    'model'
+  ]);
+
+  if (info.model) {
+    deviceName = info.model;
+  }
+}
+    
 
     const deviceType = /Mobi|Android|iPhone/i.test(ua)
       ? 'Mobile' : 'Desktop';
