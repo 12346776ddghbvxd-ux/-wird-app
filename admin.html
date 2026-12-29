@@ -604,7 +604,17 @@ hr {
     </div>
 
   <div class="card" style="margin-top:20px">
-    <h3>📱 الأجهزة المسجلة</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <h3>📱 الأجهزة المسجلة</h3>
+
+  <button
+    onclick="refreshDevices()"
+    id="refreshDevicesBtn"
+    style="width:auto;padding:9px 16px"
+  >
+    🔄 تحديث الأجهزة
+  </button>
+</div>
     <p>تفاصيل الأجهزة التي استخدمت تطبيق وِرد</p>
 
     <div style="overflow-x:auto">
@@ -1016,6 +1026,22 @@ table.innerHTML = data.map(device => `
     <td>${formatDate(device.last_seen)}</td>
   </tr>
 `).join('');
+}
+  async function refreshDevices() {
+  const button = $('refreshDevicesBtn');
+
+  if (!button) return;
+
+  button.disabled = true;
+  button.textContent = 'جاري التحديث...';
+
+  try {
+    await loadDeviceStats();
+    await loadDevicesTable();
+  } finally {
+    button.disabled = false;
+    button.textContent = '🔄 تحديث الأجهزة';
+  }
 }
 
 function escapeHTML(value) {
