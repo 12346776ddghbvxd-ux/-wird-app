@@ -738,7 +738,21 @@ hr {
 </div>
 </div>
 </section>
+<div id="deviceDetailsModal" class="hidden"
+     style="position:fixed;inset:0;background:#0009;
+     z-index:9999;align-items:center;
+     justify-content:center;padding:20px">
 
+  <div class="card" style="width:100%;max-width:450px">
+    <h3>📱 تفاصيل الجهاز</h3>
+
+    <div id="deviceDetailsContent"></div>
+
+    <button onclick="closeDeviceDetails()">
+      إغلاق
+    </button>
+  </div>
+</div>
 </main>
 
 
@@ -992,6 +1006,7 @@ async function loadDeviceStats() {
     console.error('Devices table error:', error);
     return;
   }
+    window.devicesData = data || [];
 
   if (!data || data.length === 0) {
     table.innerHTML = `
@@ -1016,7 +1031,10 @@ const formatDate = value => value
   : 'غير معروف';
 
 table.innerHTML = data.map(device => `
-  <tr>
+  <tr
+  onclick="showDeviceDetails('${safe(device.device_id)}')"
+  style="cursor:pointer"
+>
     <td style="font-size:11px">${safe(device.device_id)}</td>
     <td>${safe(device.device_type)}</td>
     <td>${safe(device.os_name)}</td>
@@ -1052,6 +1070,40 @@ function escapeHTML(value) {
     '"': '&quot;',
     "'": '&#39;'
   })[char]);
+}
+  function showDeviceDetails(deviceId) {
+  const device = window.devicesData.find(
+    item => item.device_id === deviceId
+  );
+
+  if (!device) return;
+
+  const content = $('deviceDetailsContent');
+
+  const safe = value => String(value ?? 'غير معروف')
+    .replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+
+  content.innerHTML = `
+    <p><strong>معرّف الجهاز:</strong><br>${safe(device.device_id)}</p>
+    <p><strong>نوع الجهاز:</strong> ${safe(device.device_type)}</p>
+    <p><strong>نظام التشغيل:</strong> ${safe(device.os_name)}</p>
+    <p><strong>المتصفح:</strong> ${safe(device.browser_name)}</p>
+    <p><strong>حالة التثبيت:</strong> ${device.is_installed ? 'مثبت' : 'متصفح'}</p>
+    <p><strong>أول ظهور:</strong> ${safe(new Date(device.first_seen).toLocaleString('ar-EG'))}</p>
+    <p><strong>آخر ظهور:</strong> ${safe(new Date(device.last_seen).toLocaleString('ar-EG'))}</p>
+  `;
+
+  $('deviceDetailsModal').style.display = 'flex';
+}
+
+function closeDeviceDetails() {
+  $('deviceDetailsModal').style.display = 'none';
 }
 
 async function saveAzkar() {
