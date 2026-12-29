@@ -539,10 +539,12 @@ hr {
   </div>
     </div>
 
-    <section id="overview">
+    
+<section id="overview">
   <h2 class="section-title">نظرة عامة</h2>
 
   <div class="grid">
+
     <div class="card stat-card">
       <div class="stat-icon">📿</div>
       <small>عدد الأذكار</small>
@@ -563,16 +565,45 @@ hr {
       <div class="stat" style="font-size:20px">مدير</div>
       <p>صلاحيات الإدارة مفعّلة</p>
     </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon">📱</div>
+      <small>إجمالي الأجهزة</small>
+      <div class="stat" id="totalDevices">—</div>
+      <p>الأجهزة المسجلة بالتطبيق</p>
+    </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon">🟢</div>
+      <small>الأجهزة النشطة</small>
+      <div class="stat" id="activeDevices">—</div>
+      <p>نشطة خلال آخر 5 دقائق</p>
+    </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon">📲</div>
+      <small>أجهزة Android</small>
+      <div class="stat" id="androidDevices">—</div>
+      <p>أجهزة أندرويد المسجلة</p>
+    </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon">🍎</div>
+      <small>أجهزة iPhone</small>
+      <div class="stat" id="iosDevices">—</div>
+      <p>أجهزة iOS المسجلة</p>
+    </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon">📥</div>
+      <small>التطبيقات المثبتة</small>
+      <div class="stat" id="installedDevices">—</div>
+      <p>أجهزة مثبت عليها التطبيق</p>
+    </div>
+
   </div>
 </section>
-    <section class="card stat-card" id="systemActivity">
-  <div class="stat-icon">📊</div>
-  <h3>حالة النظام</h3>
-<p><span class="online-indicator"></span> لوحة الإدارة متصلة</p>
-  <p>لوحة الإدارة تعمل بنجاح.</p>
-  <small>آخر تحديث للصفحة</small>
-  <div class="stat" id="lastAdminVisit">—</div>
-    </section>
+
 
     <section id="maintenance" class="hidden">
   <div class="card">
@@ -699,9 +730,13 @@ function showSection(name) {
     );
   });
 
-  if (name === 'maintenance') {
-    loadMaintenanceSettings();
-  }
+  if (name === 'overview') {
+  loadDeviceStats();
+}
+
+if (name === 'maintenance') {
+  loadMaintenanceSettings();
+}
 
   if (name === 'content') {
     loadAzkarAdmin();
@@ -857,6 +892,45 @@ async function loadAzkarAdmin() {
   `).join('');
 
   window.azkarAdminData = data;
+}
+  
+
+async function loadDeviceStats() {
+  const { data, error } = await db
+    .from('app_devices')
+    .select('device_type, os_name, is_installed, last_seen');
+
+  if (error) {
+    console.error('Device stats error:', error.message);
+    return;
+  }
+
+  const devices = data || [];
+
+  const total = devices.length;
+
+  const active = devices.filter(device =>
+    new Date(device.last_seen).getTime() >
+    Date.now() - 5 * 60 * 1000
+  ).length;
+
+  const android = devices.filter(device =>
+    device.os_name === 'Android'
+  ).length;
+
+  const ios = devices.filter(device =>
+    device.os_name === 'iOS'
+  ).length;
+
+  const installed = devices.filter(device =>
+    device.is_installed === true
+  ).length;
+
+  $('totalDevices').textContent = total;
+  $('activeDevices').textContent = active;
+  $('androidDevices').textContent = android;
+  $('iosDevices').textContent = ios;
+  $('installedDevices').textContent = installed;
 }
 
 function escapeHTML(value) {
