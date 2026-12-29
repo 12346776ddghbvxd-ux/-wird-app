@@ -48,15 +48,21 @@ document.getElementById('generate').onclick = async () => {
     const publicBytes = new Uint8Array(65);
     publicBytes[0] = 4;
 
-    const x = Uint8Array.from(
-      atob(jwk.x.replace(/-/g, '+').replace(/_/g, '/') + '=='),
-      c => c.charCodeAt(0)
-    );
+    function decodeBase64Url(value) {
+  const base64 = value
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
 
-    const y = Uint8Array.from(
-      atob(jwk.y.replace(/-/g, '+').replace(/_/g, '/') + '=='),
-      c => c.charCodeAt(0)
-    );
+  const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+
+  return Uint8Array.from(
+    atob(padded),
+    c => c.charCodeAt(0)
+  );
+}
+
+const x = decodeBase64Url(jwk.x);
+const y = decodeBase64Url(jwk.y);
 
     publicBytes.set(x, 1);
     publicBytes.set(y, 33);
