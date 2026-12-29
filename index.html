@@ -275,9 +275,13 @@ async function registerDevice() {
       })
     });
 
-    if (!response.ok) {
-      throw new Error(await response.text());
-    }
+    const responseText = await response.clone().text();
+
+if (!response.ok) {
+  throw new Error(
+    'Status: ' + response.status + ' | ' + responseText
+  );
+}
 
   } catch (error) {
     alert('Device registration error: ' + error.message);
