@@ -45,27 +45,9 @@ document.getElementById('generate').onclick = async () => {
 
     const jwk = await crypto.subtle.exportKey('jwk', keys.privateKey);
 
-    const publicBytes = new Uint8Array(65);
-    publicBytes[0] = 4;
-
-    function decodeBase64Url(value) {
-  const base64 = value
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
-
-  const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
-
-  return Uint8Array.from(
-    atob(padded),
-    c => c.charCodeAt(0)
-  );
-}
-
-const x = decodeBase64Url(jwk.x);
-const y = decodeBase64Url(jwk.y);
-
-    publicBytes.set(x, 1);
-    publicBytes.set(y, 33);
+const publicBytes = new Uint8Array(
+  await crypto.subtle.exportKey('raw', keys.publicKey)
+);
 
     document.getElementById('publicKey').value =
       toBase64Url(publicBytes);
