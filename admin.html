@@ -905,9 +905,10 @@ async function loadDeviceStats() {
     .select('device_type, os_name, is_installed, last_seen');
 
   if (error) {
-    console.error('Device stats error:', error.message);
-    return;
-  }
+  alert('Device Stats Error: ' + error.message);
+  console.error('Device stats error:', error);
+  return;
+}
 
   const devices = data || [];
 
