@@ -1099,7 +1099,8 @@ function escapeHTML(value) {
     <p><strong>آخر ظهور:</strong> ${safe(new Date(device.last_seen).toLocaleString('ar-EG'))}</p>
   `;
 
-  $('deviceDetailsModal').style.display = 'flex';
+  $('deviceDetailsModal').classList.remove('hidden');
+$('deviceDetailsModal').style.display = 'flex';
 }
 
 function closeDeviceDetails() {
