@@ -601,7 +601,32 @@ hr {
       <p>أجهزة مثبت عليها التطبيق</p>
     </div>
 
+    </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>📱 الأجهزة المسجلة</h3>
+    <p>تفاصيل الأجهزة التي استخدمت تطبيق وِرد</p>
+
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;min-width:650px">
+        <thead>
+          <tr>
+            <th>الجهاز</th>
+            <th>النظام</th>
+            <th>المتصفح</th>
+            <th>التثبيت</th>
+            <th>آخر ظهور</th>
+          </tr>
+        </thead>
+        <tbody id="devicesTable">
+          <tr>
+            <td colspan="5">جاري تحميل الأجهزة...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
+
 </section>
 
 
@@ -731,8 +756,9 @@ async function showSection(name) {
   });
 
   if (name === 'overview') {
-    await loadDeviceStats();
-  }
+  await loadDeviceStats();
+  await loadDevicesTable();
+}
 
   if (name === 'maintenance') {
     loadMaintenanceSettings();
@@ -936,6 +962,45 @@ async function loadDeviceStats() {
   $('androidDevices').textContent = android;
   $('iosDevices').textContent = ios;
   $('installedDevices').textContent = installed;
+}
+  async function loadDevicesTable() {
+  const table = $('devicesTable');
+
+  const { data, error } = await db
+    .from('app_devices')
+    .select('device_type, os_name, browser_name, is_installed, first_seen, last_seen')
+    .order('last_seen', { ascending: false });
+
+  if (error) {
+    table.innerHTML = `
+      <tr>
+        <td colspan="5">خطأ في تحميل الأجهزة</td>
+      </tr>
+    `;
+    console.error('Devices table error:', error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    table.innerHTML = `
+      <tr>
+        <td colspan="5">لا توجد أجهزة مسجلة حتى الآن</td>
+      </tr>
+    `;
+    return;
+  }
+
+  table.innerHTML = data.map(device => `
+    <tr>
+      <td>${device.device_type || 'غير معروف'}</td>
+      <td>${device.os_name || 'غير معروف'}</td>
+      <td>${device.browser_name || 'غير معروف'}</td>
+      <td>${device.is_installed ? 'مثبت' : 'متصفح'}</td>
+      <td>${device.last_seen
+        ? new Date(device.last_seen).toLocaleString('ar-EG')
+        : 'غير معروف'}</td>
+    </tr>
+  `).join('');
 }
 
 function escapeHTML(value) {
