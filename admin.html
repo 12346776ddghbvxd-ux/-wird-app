@@ -602,6 +602,53 @@ hr {
     </div>
 
     </div>
+  
+<div class="card" style="margin-top:20px;padding:22px">
+  <h3 style="margin-bottom:20px">📊 تحليلات الأجهزة</h3>
+
+  <div style="margin-bottom:22px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:9px">
+      <strong>توزيع أنظمة التشغيل</strong>
+      <small id="chartTotal">0 جهاز</small>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span>Android</span>
+          <strong id="chartAndroid">0</strong>
+        </div>
+        <div style="height:10px;background:var(--border,#e5e5e5);border-radius:20px;overflow:hidden">
+          <div id="barAndroid" style="height:100%;width:0%;background:#20a477;border-radius:20px;transition:width .7s"></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span>iOS</span>
+          <strong id="chartIos">0</strong>
+        </div>
+        <div style="height:10px;background:var(--border,#e5e5e5);border-radius:20px;overflow:hidden">
+          <div id="barIos" style="height:100%;width:0%;background:#d5a94e;border-radius:20px;transition:width .7s"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-top:1px solid var(--border,#e5e5e5);padding-top:18px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+      <strong>حالة تثبيت التطبيق</strong>
+      <strong id="chartInstalled">0</strong>
+    </div>
+    <div style="height:12px;background:var(--border,#e5e5e5);border-radius:20px;overflow:hidden">
+      <div id="barInstalled" style="height:100%;width:0%;background:#498bd1;border-radius:20px;transition:width .7s"></div>
+    </div>
+    <small style="display:block;margin-top:8px;opacity:.7">
+      نسبة الأجهزة التي ثبتت التطبيق
+    </small>
+  </div>
+</div>
+
 
   <div class="card" style="margin-top:20px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -973,19 +1020,19 @@ async function loadAzkarAdmin() {
 }
   
 
+
 async function loadDeviceStats() {
   const { data, error } = await db
     .from('app_devices')
     .select('device_type, os_name, is_installed, last_seen');
 
   if (error) {
-  alert('Device Stats Error: ' + error.message);
-  console.error('Device stats error:', error);
-  return;
-}
+    alert('Device Stats Error: ' + error.message);
+    console.error('Device stats error:', error);
+    return;
+  }
 
   const devices = data || [];
-
   const total = devices.length;
 
   const active = devices.filter(device =>
@@ -1010,7 +1057,22 @@ async function loadDeviceStats() {
   $('androidDevices').textContent = android;
   $('iosDevices').textContent = ios;
   $('installedDevices').textContent = installed;
+
+  // تحديث الرسوم البيانية
+  $('chartTotal').textContent = total + ' جهاز';
+  $('chartAndroid').textContent = android;
+  $('chartIos').textContent = ios;
+  $('chartInstalled').textContent = installed;
+
+  const androidPercent = total ? android / total * 100 : 0;
+  const iosPercent = total ? ios / total * 100 : 0;
+  const installedPercent = total ? installed / total * 100 : 0;
+
+  $('barAndroid').style.width = androidPercent + '%';
+  $('barIos').style.width = iosPercent + '%';
+  $('barInstalled').style.width = installedPercent + '%';
 }
+
   async function loadDevicesTable() {
   const table = $('devicesTable');
 
