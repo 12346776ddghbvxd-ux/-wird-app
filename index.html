@@ -920,6 +920,20 @@ checkMaintenanceMode();
   </div>
 </div>
   <script>
+window.addEventListener('pageshow', function () {
+  const intro = document.getElementById('wirdIntro');
+  if (!intro) return;
+
+  intro.style.animation = 'none';
+  intro.style.visibility = 'visible';
+  intro.style.opacity = '1';
+
+  void intro.offsetWidth;
+
+  intro.style.animation = '';
+});
+</script>
+  <script>
 (function () {
   const params = new URLSearchParams(location.search);
 
