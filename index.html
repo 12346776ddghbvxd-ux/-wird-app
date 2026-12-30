@@ -239,6 +239,7 @@ fetch(`${SUPABASE_URL}/rest/v1/app_visits`, {
 }).catch(error => console.log('Visit logging error:', error));
 
 // تسجيل الجهاز بشكل مجهول
+  let wirdActivityLogged = false;
 async function registerDevice() {
   try {
     const deviceIdKey = 'wird_device_id';
@@ -332,7 +333,31 @@ async function registerDevice() {
     if (!response.ok) {
       throw new Error(await response.text());
     }
+if (!wirdActivityLogged) {
+  const activityResponse = await fetch(
+    `${SUPABASE_URL}/rest/v1/rpc/log_app_activity`,
+    {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_device_id: deviceId
+      })
+    }
+  );
 
+  if (activityResponse.ok) {
+    wirdActivityLogged = true;
+  } else {
+    console.error(
+      'Activity log error:',
+      await activityResponse.text()
+    );
+  }
+}
     if (window.wirdHeartbeat) {
       clearInterval(window.wirdHeartbeat);
     }
