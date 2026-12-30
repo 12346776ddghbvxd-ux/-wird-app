@@ -16,6 +16,117 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .hero{border-radius:24px;padding:26px;background:linear-gradient(125deg,#123c34,#286b57);color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:18px}.hero:after{content:"۞";position:absolute;left:24px;top:-42px;font:190px Amiri;color:#ffffff0d}.hero small{color:#d7e5d9}.hero h2{font:700 29px Amiri;margin:8px 0}.hero p{margin:0;color:#d4e1d9;font-size:13px}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.tab{white-space:nowrap;padding:10px 17px;border-radius:13px;background:var(--paper);color:var(--muted);border:1px solid var(--line)}.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
 .panel{display:none}.panel.active{display:block;animation:fade .3s}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}.card h3{font:700 21px Amiri;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}.cityrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.cityrow select,.cityrow input,.search{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:11px 13px;border-radius:12px;min-width:0}.cityrow select{flex:1}.times{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.time{padding:13px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.time span{display:block;color:var(--muted);font-size:12px}.time strong{font-size:19px;color:var(--green)}.nextbox{text-align:center;background:var(--soft);border-radius:16px;padding:20px}.nextbox .nextname{font:700 24px Amiri;color:var(--green)}.count{font-size:30px;font-weight:800;letter-spacing:1px;direction:ltr}.tasbih{text-align:center}.counter{font:700 62px Cairo;color:var(--green);margin:8px}.round{width:170px;height:170px;border-radius:50%;border:8px solid var(--soft);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-size:25px;color:var(--green);margin:12px auto;display:grid;place-items:center;transition:.15s}.round:active{transform:scale(.96)}.goals{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.goal{padding:8px 16px;border-radius:20px;background:var(--soft);color:var(--green);border:1px solid var(--line)}.goal.active{background:var(--green);color:white}.progress{height:8px;background:var(--line);border-radius:10px;overflow:hidden;margin:12px 0}.progress div{height:100%;width:0;background:var(--gold);transition:.2s}.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.adhkar-list,.hadith-list{display:grid;gap:12px}.dhikr,.hadith{border:1px solid var(--line);background:var(--paper);border-radius:17px;padding:17px}.dhikr p{font:22px/2 Amiri;margin:0 0 10px}.dhikrfoot{display:flex;align-items:center;justify-content:space-between;gap:10px}.repeat{background:var(--soft);color:var(--green);padding:7px 12px;border-radius:10px;font-weight:700}.done{opacity:.58}.hadith p{font:22px/2 Amiri;margin:10px 0}.ref{font-size:12px;color:var(--muted)}.searchrow{display:flex;gap:8px;margin-bottom:14px}.search{flex:1;width:100%}.status{font-size:13px;color:var(--muted);padding:8px 0}.pager{display:flex;justify-content:center;align-items:center;gap:12px;margin:15px}.foot{text-align:center;color:var(--muted);font-size:11px;padding:24px}.note{background:var(--soft);padding:12px 14px;border-radius:12px;font-size:12px;color:var(--muted);margin-top:12px}
 @media(max-width:720px){.wrap{padding:14px}.grid{grid-template-columns:1fr}.hero{padding:22px}.hero h2{font-size:25px}.times{grid-template-columns:repeat(2,1fr)}.card{padding:16px}.counter{font-size:54px}}
+
+#wirdIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #17634e 0%, #092e27 48%, #031510 100%);
+  animation: introFadeOut 1s ease 3.5s forwards;
+}
+
+.intro-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  animation: introReveal 1.4s ease both;
+}
+
+.intro-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(224, 179, 91, .16);
+  filter: blur(75px);
+  animation: introPulse 3s ease-in-out infinite;
+}
+
+.intro-symbol {
+  color: #e8c477;
+  font-size: 65px;
+  text-shadow: 0 0 30px rgba(232, 196, 119, .65);
+  animation: introRotate 12s linear infinite;
+}
+
+.intro-title {
+  color: #f7e5b7;
+  font-family: serif;
+  font-size: 62px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-shadow: 0 0 35px rgba(232, 196, 119, .45);
+  margin-top: 8px;
+}
+
+.intro-line {
+  width: 0;
+  height: 2px;
+  margin: 18px auto;
+  background: linear-gradient(90deg, transparent, #e8c477, transparent);
+  animation: introLine 1s ease .8s forwards;
+}
+
+.intro-subtitle {
+  color: #e8d8b3;
+  font-size: 16px;
+  opacity: 0;
+  animation: introText .8s ease 1.3s forwards;
+}
+
+.intro-developer {
+  margin-top: 65px;
+  color: #c9ad72;
+  font-size: 12px;
+  letter-spacing: 2px;
+  opacity: 0;
+  animation: introText .8s ease 1.9s forwards;
+}
+
+.intro-loader {
+  width: 5px;
+  height: 5px;
+  margin: 24px auto 0;
+  border-radius: 50%;
+  background: #e8c477;
+  box-shadow: 0 0 15px #e8c477;
+  animation: introLoader 1s ease-in-out infinite alternate;
+}
+
+@keyframes introReveal {
+  from { opacity: 0; transform: translateY(25px) scale(.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes introLine {
+  to { width: 190px; }
+}
+
+@keyframes introText {
+  to { opacity: 1; }
+}
+
+@keyframes introPulse {
+  50% { transform: scale(1.3); opacity: .6; }
+}
+
+@keyframes introRotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes introLoader {
+  to { transform: scale(2.5); opacity: .4; }
+}
+
+@keyframes introFadeOut {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+  
 </style>
 </head>
 <body>
@@ -797,6 +908,17 @@ checkMaintenanceMode();
 }
 </style>
 
+  <div id="wirdIntro">
+  <div class="intro-glow"></div>
+  <div class="intro-content">
+    <div class="intro-symbol">۞</div>
+    <div class="intro-title">وِرد</div>
+    <div class="intro-line"></div>
+    <div class="intro-subtitle">رفيق يومك إلى الطمأنينة</div>
+    <div class="intro-developer">Developed By Ahmed</div>
+    <div class="intro-loader"></div>
+  </div>
+</div>
   <script>
 (function () {
   const params = new URLSearchParams(location.search);
