@@ -517,6 +517,10 @@ hr {
   <button onclick="showSection('content')">
     <span>▤</span> إدارة المحتوى
   </button>
+
+  <button onclick="showSection('activity')">
+    <span>◷</span> سجل النشاط
+  </button>
 </nav>
 
     <div class="sidebar-bottom">
@@ -800,6 +804,16 @@ hr {
   <p id="pushResult"></p>
   </div>
 </section>
+    <section id="activity" class="hidden">
+  <div class="card">
+    <h2>◷ سجل نشاط التطبيق</h2>
+    <p>متابعة آخر الأنشطة المسجلة لأجهزة وِرد.</p>
+
+    <div id="activityLog">
+      <p>لا توجد أنشطة مسجلة بعد.</p>
+    </div>
+  </div>
+</section>
 
 <footer class="admin-footer">
   Developed By Ahmed @ V_7_7_07
@@ -840,7 +854,7 @@ const db = window.supabase.createClient(
 const $ = id => document.getElementById(id);
 
 async function showSection(name) {
-  ['overview','maintenance','content'].forEach(section => {
+  ['overview', 'maintenance', 'content', 'activity'].forEach(section => {
     $(section).classList.toggle('hidden', section !== name);
   });
 
@@ -852,9 +866,9 @@ async function showSection(name) {
   });
 
   if (name === 'overview') {
-  await loadDeviceStats();
-  await loadDevicesTable();
-}
+    await loadDeviceStats();
+    await loadDevicesTable();
+  }
 
   if (name === 'maintenance') {
     loadMaintenanceSettings();
