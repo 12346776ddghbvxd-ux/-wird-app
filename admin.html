@@ -869,6 +869,7 @@ async function showSection(name) {
     await loadDeviceStats();
     await loadDevicesTable();
   }
+  
 
   if (name === 'maintenance') {
     loadMaintenanceSettings();
@@ -878,6 +879,9 @@ async function showSection(name) {
     loadAzkarAdmin();
     loadCategories();
   }
+  if (name === 'activity') {
+  await loadActivityLog();
+}
 }
 function updateLastAdminVisit() {
   const element = $('lastAdminVisit');
@@ -1087,7 +1091,41 @@ async function loadDeviceStats() {
   $('barIos').style.width = iosPercent + '%';
   $('barInstalled').style.width = installedPercent + '%';
 }
+  
+async function loadActivityLog() {
+  const container = $('activityLog');
 
+  container.innerHTML = '<p>جارٍ تحميل سجل النشاط...</p>';
+
+  const { data, error } = await db
+    .from('app_activity')
+    .select('id, device_name, activity_type, created_at')
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  if (error) {
+    container.innerHTML = '<p>حدث خطأ أثناء تحميل سجل النشاط.</p>';
+    console.error('Activity log error:', error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = '<p>لا توجد أنشطة مسجلة حتى الآن.</p>';
+    return;
+  }
+
+  container.innerHTML = data.map(item => `
+    <div class="card" style="margin-top:10px">
+      <strong>📱 ${String(item.device_name || 'جهاز غير معروف')
+        .replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;',
+          '"': '&quot;', "'": '&#39;'
+        })[c])}</strong>
+      <p>فتح التطبيق</p>
+      <small>${new Date(item.created_at).toLocaleString('ar-EG')}</small>
+    </div>
+  `).join('');
+}
   async function loadDevicesTable() {
   const table = $('devicesTable');
 
