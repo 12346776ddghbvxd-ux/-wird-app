@@ -1642,6 +1642,9 @@ async function createAppDialog() {
 function previewAppDialog() {
   const title = $('dialogTitle').value.trim();
   const message = $('dialogMessage').value.trim();
+  const type = $('dialogType').value;
+  const buttonText = $('dialogButtonText').value.trim();
+  const secondaryText = $('dialogSecondaryText').value.trim();
 
   if (!title || !message) {
     $('dialogResult').textContent =
@@ -1649,11 +1652,75 @@ function previewAppDialog() {
     return;
   }
 
-  alert(
-    title + '\n\n' + message +
-    '\n\nالزر: ' +
-    ($('dialogButtonText').value.trim() || 'حسنًا')
-  );
+  let preview = document.getElementById('adminDialogPreview');
+
+  if (!preview) {
+    preview = document.createElement('div');
+    preview.id = 'adminDialogPreview';
+
+    preview.innerHTML = `
+      <div class="wird-dialog-overlay">
+        <div class="wird-dialog" role="dialog">
+          <button type="button" class="wird-dialog-close"
+            id="adminPreviewClose">×</button>
+
+          <div class="wird-dialog-visual" id="adminPreviewVisual">✦</div>
+
+          <div class="wird-dialog-tag">✦ رسالة من وِرد ✦</div>
+
+          <h2 id="adminPreviewTitle"></h2>
+
+          <div class="wird-dialog-line"></div>
+
+          <p id="adminPreviewMessage"></p>
+
+          <div class="wird-dialog-actions">
+            <button type="button" class="wird-dialog-primary"
+              id="adminPreviewPrimary"></button>
+
+            <button type="button" class="wird-dialog-secondary"
+              id="adminPreviewSecondary"></button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(preview);
+  }
+
+  const overlay = preview.querySelector('.wird-dialog-overlay');
+
+  preview.querySelector('#adminPreviewTitle').textContent = title;
+  preview.querySelector('#adminPreviewMessage').textContent = message;
+
+  preview.querySelector('#adminPreviewVisual').textContent =
+    type === 'update' ? '↻' :
+    type === 'link' ? '✉' : '✦';
+
+  preview.querySelector('#adminPreviewPrimary').textContent =
+    buttonText || 'حسنًا';
+
+  const secondary = preview.querySelector('#adminPreviewSecondary');
+  secondary.textContent = secondaryText || 'لاحقًا';
+  secondary.hidden = !secondaryText;
+
+  preview.querySelector('#adminPreviewClose').onclick = () => {
+    preview.remove();
+  };
+
+  preview.querySelector('#adminPreviewPrimary').onclick = () => {
+    preview.remove();
+  };
+
+  secondary.onclick = () => {
+    preview.remove();
+  };
+
+  $('dialogResult').textContent = 'هذه معاينة فقط، لم يتم إرسال الرسالة.';
+
+  overlay.style.position = 'fixed';
+  overlay.style.inset = '0';
+  overlay.style.zIndex = '999999';
 }
 
   
