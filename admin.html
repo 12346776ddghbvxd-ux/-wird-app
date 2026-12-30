@@ -801,9 +801,55 @@ hr {
     🔔 إرسال الإشعار
   </button>
 
+  
   <p id="pushResult"></p>
   </div>
+
+  <!-- SMART DIALOG MANAGEMENT -->
+  <div class="card">
+    <h2>✦ إدارة الرسائل المنبثقة</h2>
+    <p>إنشاء رسائل تظهر لمستخدمي وِرد عند فتح التطبيق.</p>
+
+    <label>نوع الرسالة</label>
+    <select id="dialogType" style="width:100%">
+      <option value="normal">رسالة عادية</option>
+      <option value="link">رسالة بزر ورابط</option>
+      <option value="update">تحديث التطبيق</option>
+    </select>
+
+    <label>عنوان الرسالة</label>
+    <input id="dialogTitle"
+      placeholder="اكتب عنوان الرسالة">
+
+    <label>محتوى الرسالة</label>
+    <textarea id="dialogMessage"
+      placeholder="اكتب محتوى الرسالة هنا"
+      style="width:100%;min-height:100px"></textarea>
+
+    <label>نص الزر الرئيسي</label>
+    <input id="dialogButtonText"
+      placeholder="مثال: حسنًا أو تحميل التحديث">
+
+    <label>رابط الزر الرئيسي</label>
+    <input id="dialogButtonUrl"
+      placeholder="https://example.com">
+
+    <label>نص الزر الثانوي (اختياري)</label>
+    <input id="dialogSecondaryText"
+      placeholder="مثال: لاحقًا">
+
+    <button onclick="previewAppDialog()">
+      ◉ معاينة الرسالة
+    </button>
+
+    <button onclick="createAppDialog()">
+      ✦ إرسال الرسالة لجميع الأجهزة
+    </button>
+
+    <p id="dialogResult"></p>
+  </div>
 </section>
+
     <section id="activity" class="hidden">
   <div class="card">
     <h2>◷ سجل نشاط التطبيق</h2>
@@ -1523,6 +1569,94 @@ async function deleteCategory(id) {
   }
 }
 
+async function createAppDialog() {
+  const title = $('dialogTitle').value.trim();
+  const message = $('dialogMessage').value.trim();
+  const type = $('dialogType').value;
+  const buttonText = $('dialogButtonText').value.trim();
+  const buttonUrl = $('dialogButtonUrl').value.trim();
+  const secondaryText = $('dialogSecondaryText').value.trim();
+  const result = $('dialogResult');
+
+  if (!title || !message) {
+    result.textContent = 'اكتب عنوان الرسالة ومحتواها أولاً.';
+    return;
+  }
+
+  if (type !== 'normal' && (!buttonText || !buttonUrl)) {
+    result.textContent = 'اكتب نص الزر والرابط أولاً.';
+    return;
+  }
+
+  if (buttonUrl) {
+    try {
+      const parsedUrl = new URL(buttonUrl, location.origin);
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        throw new Error();
+      }
+    } catch {
+      result.textContent = 'الرابط غير صالح.';
+      return;
+    }
+  }
+
+  result.textContent = 'جارٍ حفظ الرسالة...';
+
+  try {
+    const { data: sessionData } = await db.auth.getSession();
+
+    if (!sessionData.session) {
+      throw new Error('يجب تسجيل الدخول كمدير أولاً.');
+    }
+
+    const { error } = await db
+      .from('app_dialogs')
+      .insert({
+        title,
+        message,
+        dialog_type: type,
+        button_text: type === 'normal'
+          ? (buttonText || 'حسنًا')
+          : buttonText,
+        button_url: type === 'normal' ? null : buttonUrl,
+        secondary_button_text: secondaryText || null,
+        is_active: true
+      });
+
+    if (error) throw error;
+
+    result.textContent = 'تم نشر الرسالة بنجاح للأجهزة المستهدفة.';
+
+    $('dialogTitle').value = '';
+    $('dialogMessage').value = '';
+    $('dialogButtonText').value = '';
+    $('dialogButtonUrl').value = '';
+    $('dialogSecondaryText').value = '';
+
+  } catch (error) {
+    result.textContent = 'خطأ: ' + error.message;
+    console.error('Dialog creation error:', error);
+  }
+}
+
+function previewAppDialog() {
+  const title = $('dialogTitle').value.trim();
+  const message = $('dialogMessage').value.trim();
+
+  if (!title || !message) {
+    $('dialogResult').textContent =
+      'اكتب العنوان والمحتوى لمعاينة الرسالة.';
+    return;
+  }
+
+  alert(
+    title + '\n\n' + message +
+    '\n\nالزر: ' +
+    ($('dialogButtonText').value.trim() || 'حسنًا')
+  );
+}
+
+  
 function clearCategoryForm() {
   $('categoryId').value = '';
   $('categoryName').value = '';
