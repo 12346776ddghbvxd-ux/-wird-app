@@ -467,6 +467,145 @@ hr {
   font-size: 12px;
   margin-bottom: 0;
 }
+  
+.wird-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(0, 0, 0, .78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.wird-dialog-overlay[hidden] {
+  display: none !important;
+}
+
+.wird-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  padding: 35px 24px 27px;
+  overflow: hidden;
+  text-align: center;
+  direction: rtl;
+  color: #fff4d8;
+  border: 1px solid rgba(226, 174, 76, .75);
+  border-radius: 27px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(183, 124, 32, .22), transparent 55%),
+    linear-gradient(145deg, #21190e, #080808 65%, #251707);
+  box-shadow:
+    0 0 25px rgba(218, 158, 53, .2),
+    0 25px 80px rgba(0, 0, 0, .75),
+    inset 0 0 25px rgba(226, 174, 76, .08);
+  animation: wirdDialogEnter .45s ease both;
+}
+
+.wird-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(224, 177, 91, .2);
+  border-radius: 21px;
+  pointer-events: none;
+}
+
+.wird-dialog-close {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  width: 34px;
+  height: 34px;
+  color: #f5d28a;
+  border: 1px solid rgba(230, 183, 98, .55);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .45);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.wird-dialog-visual {
+  display: grid;
+  place-items: center;
+  width: 105px;
+  height: 105px;
+  margin: 8px auto 23px;
+  border: 1px solid rgba(236, 183, 83, .55);
+  border-radius: 28px;
+  background: radial-gradient(circle, #77501b, #211507 70%);
+  color: #ffda83;
+  font-size: 58px;
+  text-shadow: 0 0 22px #e9a934;
+  box-shadow: 0 0 35px rgba(224, 158, 43, .22);
+}
+
+.wird-dialog-tag {
+  color: #d7ad60;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.wird-dialog h2 {
+  margin: 0;
+  color: #ffdc91;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.wird-dialog-line {
+  width: 65%;
+  height: 1px;
+  margin: 20px auto;
+  background: linear-gradient(90deg, transparent, #d6a64f, transparent);
+}
+
+.wird-dialog p {
+  margin: 0 auto 27px;
+  color: #eee5d7;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+
+.wird-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.wird-dialog-actions button {
+  min-height: 53px;
+  border-radius: 18px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wird-dialog-primary {
+  color: #211506;
+  border: 1px solid #ffe0a0;
+  background: linear-gradient(110deg, #b97820, #ffe09a, #bd812a);
+  box-shadow: 0 0 20px rgba(230, 171, 67, .25);
+}
+
+.wird-dialog-secondary {
+  color: #f4d69a;
+  border: 1px solid rgba(223, 177, 93, .6);
+  background: rgba(0, 0, 0, .35);
+}
+
+@keyframes wirdDialogEnter {
+  from { opacity: 0; transform: translateY(22px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 </style>
 
 </head>
