@@ -730,6 +730,27 @@ hr {
     <button onclick="loadCategories()">🔄 تحديث التصنيفات</button>
     <div id="categoriesList"></div>
   </div>
+  <div class="card">
+  <h2>🔔 إرسال إشعار</h2>
+  <p>إرسال إشعار إلى الأجهزة التي فعّلت الإشعارات.</p>
+
+  <label>عنوان الإشعار</label>
+  <input id="pushTitle" placeholder="مثال: ورد جديد">
+
+  <label>نص الإشعار</label>
+  <textarea id="pushBody"
+    placeholder="اكتب رسالة الإشعار هنا"
+    style="width:100%;min-height:90px"></textarea>
+
+  <label>الرابط عند الضغط على الإشعار</label>
+  <input id="pushUrl" value="./">
+
+  <button onclick="sendPushNotification()">
+    🔔 إرسال الإشعار
+  </button>
+
+  <p id="pushResult"></p>
+  </div>
 </section>
 
 <footer class="admin-footer">
@@ -1320,6 +1341,57 @@ async function deleteCategory(id) {
 
   $('categoryResult').textContent = 'تم حذف التصنيف.';
   await loadCategories();
+}
+  async function sendPushNotification() {
+  const title = $('pushTitle').value.trim();
+  const message = $('pushBody').value.trim();
+  const url = $('pushUrl').value.trim() || './';
+  const result = $('pushResult');
+
+  if (!title || !message) {
+    result.textContent = 'اكتب عنوان الإشعار ونصه أولاً.';
+    return;
+  }
+
+  result.textContent = 'جارٍ إرسال الإشعار...';
+
+  try {
+    const { data } = await db.auth.getSession();
+    const session = data.session;
+
+    if (!session) {
+      throw new Error('يجب تسجيل الدخول كمدير أولاً.');
+    }
+
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/send-push`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          title,
+          body: message,
+          url
+        })
+      }
+    );
+
+    const dataResult = await response.json();
+
+    if (!response.ok) {
+      throw new Error(dataResult.error || 'فشل إرسال الإشعار');
+    }
+
+    result.textContent =
+      `تم الإرسال: ${dataResult.sent} | فشل: ${dataResult.failed}`;
+
+  } catch (error) {
+    result.textContent = 'خطأ: ' + error.message;
+  }
 }
 
 function clearCategoryForm() {
