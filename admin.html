@@ -670,12 +670,13 @@ hr {
           <tr>
             <th>معرّف الجهاز</th>
 <th>اسم الجهاز</th>
-<th>نوع الجهاز</th>>
+<th>نوع الجهاز</th>
 <th>النظام</th>
 <th>المتصفح</th>
 <th>التثبيت</th>
 <th>أول ظهور</th>
 <th>آخر ظهور</th>
+<th>النشاط</th>
           </tr>
         </thead>
         <tbody id="devicesTable">
@@ -1084,7 +1085,7 @@ async function loadDeviceStats() {
   if (error) {
     table.innerHTML = `
       <tr>
-        <td colspan="8">خطأ في تحميل الأجهزة</td>
+        <td colspan="9">خطأ في تحميل الأجهزة</td>
       </tr>
     `;
     console.error('Devices table error:', error);
@@ -1095,7 +1096,7 @@ async function loadDeviceStats() {
   if (!data || data.length === 0) {
     table.innerHTML = `
       <tr>
-        <td colspan="8">لا توجد أجهزة مسجلة حتى الآن</td>
+        <td colspan="9">لا توجد أجهزة مسجلة حتى الآن</td>
       </tr>
     `;
     return;
@@ -1113,6 +1114,19 @@ async function loadDeviceStats() {
 const formatDate = value => value
   ? new Date(value).toLocaleString('ar-EG')
   : 'غير معروف';
+    const timeAgo = value => {
+  if (!value) return 'غير معروف';
+
+  const diff = Math.floor(
+    (Date.now() - new Date(value).getTime()) / 1000
+  );
+
+  if (diff < 60) return 'الآن';
+  if (diff < 3600) return `منذ ${Math.floor(diff / 60)} دقيقة`;
+  if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} ساعة`;
+
+  return `منذ ${Math.floor(diff / 86400)} يوم`;
+};
 
 table.innerHTML = data.map(device => `
   <tr
@@ -1127,6 +1141,7 @@ table.innerHTML = data.map(device => `
     <td>${device.is_installed ? 'مثبت' : 'متصفح'}</td>
     <td>${formatDate(device.first_seen)}</td>
     <td>${formatDate(device.last_seen)}</td>
+<td>${timeAgo(device.last_seen)}</td>
   </tr>
 `).join('');
 }
