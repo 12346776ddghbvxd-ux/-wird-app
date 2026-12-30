@@ -361,7 +361,8 @@ if (!wirdActivityLogged) {
     if (window.wirdHeartbeat) {
       clearInterval(window.wirdHeartbeat);
     }
-
+await loadAppDialog();
+    
     window.wirdHeartbeat = setInterval(() => {
       if (document.visibilityState === 'visible') {
         registerDevice();
@@ -451,6 +452,102 @@ document.getElementById('enableNotificationsBtn').addEventListener('click', asyn
     alert('تعذر تفعيل الإشعارات: ' + error.message);
   }
 });
+
+  
+async function loadAppDialog() {
+  try {
+    const deviceId = localStorage.getItem('wird_device_id');
+    if (!deviceId) return;
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/rpc/get_pending_app_dialogs`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          p_device_id: deviceId
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    const data = await response.json();
+    if (!data || !data.length) return;
+
+    const dialog = data[0];
+    const overlay = document.getElementById('wirdDialogOverlay');
+
+    if (!overlay) return;
+
+    document.getElementById('wirdDialogTitle').textContent = dialog.title;
+    document.getElementById('wirdDialogMessage').textContent = dialog.message;
+
+    const primary = document.getElementById('wirdDialogPrimary');
+    const secondary = document.getElementById('wirdDialogSecondary');
+
+    primary.textContent = dialog.button_text || 'حسنًا';
+    secondary.textContent = dialog.secondary_button_text || 'لاحقًا';
+    secondary.hidden = !dialog.secondary_button_text;
+
+    document.getElementById('wirdDialogVisual').textContent =
+      dialog.dialog_type === 'update' ? '↻' :
+      dialog.dialog_type === 'link' ? '✉' : '✦';
+
+    let closing = false;
+
+    async function closeDialog(openLink) {
+      if (closing) return;
+      closing = true;
+
+      overlay.hidden = true;
+
+      const markResponse = await fetch(
+        `${SUPABASE_URL}/rest/v1/rpc/mark_app_dialog_view`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            p_dialog_id: dialog.dialog_id,
+            p_device_id: deviceId
+          })
+        }
+      );
+
+      if (!markResponse.ok) {
+        console.error('Dialog view error:', await markResponse.text());
+      }
+
+      if (openLink && dialog.button_url) {
+        window.location.href = dialog.button_url;
+      }
+    }
+
+    primary.onclick = () =>
+      closeDialog(dialog.dialog_type !== 'normal');
+
+    secondary.onclick = () => closeDialog(false);
+
+    document.getElementById('wirdDialogClose').onclick =
+      () => closeDialog(false);
+
+    overlay.hidden = false;
+
+  } catch (error) {
+    console.error('App dialog error:', error);
+  }
+}
+
 
 registerDevice();
 loadAzkarFromDatabase();
