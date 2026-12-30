@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.wirdapp.mobile",
+        "sha256_cert_fingerprints": ["D9:C2:51:CF:44:EA:5B:A3:5D:D5:2E:DD:D2:15:A7:70:0D:8F:77:1B:DF:35:DE:A5:B4:6F:9A:97:37:62:A6:8C"]
+      }
+    }]
