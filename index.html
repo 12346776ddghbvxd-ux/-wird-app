@@ -446,12 +446,19 @@ function openQuranSurah(surahNumber) {
     nextButton.disabled = currentPage === totalPages - 1;
 
     localStorage.setItem(
-      'wird_quran_last_read',
-      JSON.stringify({
-        surah: surahNumber,
-        ayah: pageVerses[0].ayah
-      })
-    );
+  'wird_quran_last_read',
+  JSON.stringify({
+    surah: surahNumber,
+    ayah: pageVerses[0].ayah
+  })
+);
+
+const lastReadBox = document.getElementById('quranLastRead');
+
+if (lastReadBox) {
+  lastReadBox.textContent =
+    `آخر موضع قراءة: سورة ${surah.name} - الآية ${pageVerses[0].ayah.toLocaleString('ar-EG')}`;
+}
   }
 
   prevButton.onclick = () => {
@@ -987,6 +994,37 @@ checkMaintenanceMode();
   font-size: 10px;
   opacity: .6;
   margin-top: 9px;
+}
+  /* Quran reading pages */
+
+#quranPageInfo {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 15px 0;
+}
+
+#quranReader .quran-page {
+  padding: 8px;
+  border: 1px solid #c6a65a55;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+#quranReader .quran-navigation {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+#quranReader .quran-navigation button {
+  flex: 1;
+  min-height: 46px;
+}
+
+#quranReader .quran-navigation button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
 }
 </style>
 
