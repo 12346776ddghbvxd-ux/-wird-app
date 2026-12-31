@@ -272,6 +272,7 @@ const surahNames = [
 let quranVerses = [];
 let quranSurahs = [];
 let quranLoaded = false;
+  let quranJuzs = [];
 
 async function loadQuran() {
   const index = document.getElementById('quranIndex');
@@ -344,26 +345,114 @@ async function loadQuran() {
     console.error('Quran loading error:', error);
   }
 }
+  
+async function loadQuranJuzs() {
+  try {
+    const response = await fetch('./quran-data.xml');
 
+    if (!response.ok) {
+      throw new Error('تعذر تحميل بيانات الأجزاء');
+    }
+
+    const xmlText = await response.text();
+
+    const parser = new DOMParser();
+    const xml = parser.parseFromString(xmlText, 'application/xml');
+
+    if (xml.querySelector('parsererror')) {
+      throw new Error('ملف بيانات الأجزاء غير صالح');
+    }
+
+    const juzNodes = xml.querySelectorAll('juzs juz');
+
+    const juzs = Array.from(juzNodes).map(node => ({
+      number: Number(node.getAttribute('index')),
+      surah: Number(node.getAttribute('sura')),
+      ayah: Number(node.getAttribute('aya'))
+    }));
+
+    if (
+      juzs.length !== 30 ||
+      juzs.some(j =>
+        !Number.isInteger(j.number) ||
+        !Number.isInteger(j.surah) ||
+        !Number.isInteger(j.ayah) ||
+        j.surah < 1 || j.surah > 114 ||
+        j.ayah < 1
+      )
+    ) {
+      throw new Error('بيانات الأجزاء غير مكتملة');
+    }
+
+    quranJuzs = juzs;
+
+    console.log('تم تحميل الأجزاء الثلاثين بنجاح');
+
+  } catch (error) {
+    console.error('Quran Juz Error:', error);
+  }
+}
 function renderQuranSurahs() {
   const index = document.getElementById('quranIndex');
 
-  index.innerHTML = quranSurahs.map(surah => `
-    <button class="quran-surah" data-surah="${surah.number}">
-      <strong>${surah.number.toLocaleString('ar-EG')}. ${surah.name}</strong>
-      <small>${surah.verses.length.toLocaleString('ar-EG')} آية</small>
-    </button>
-  `).join('');
+  function showSurahs() {
+    index.innerHTML = quranSurahs.map(surah => `
+      <button class="quran-surah" data-surah="${surah.number}">
+        <strong>${surah.number.toLocaleString('ar-EG')}. ${surah.name}</strong>
+        <small>${surah.verses.length.toLocaleString('ar-EG')} آية</small>
+      </button>
+    `).join('');
 
-  index.querySelectorAll('.quran-surah').forEach(button => {
-    button.addEventListener('click', () => {
-      openQuranSurah(Number(button.dataset.surah));
+    index.querySelectorAll('.quran-surah').forEach(button => {
+      button.addEventListener('click', () => {
+        openQuranSurah(Number(button.dataset.surah));
+      });
     });
-  });
+  }
+
+  function showJuzs() {
+    if (quranJuzs.length !== 30) {
+      index.textContent = 'جارٍ تحميل بيانات الأجزاء...';
+      return;
+    }
+
+    index.innerHTML = quranJuzs.map(juz => `
+      <button class="quran-surah" data-juz="${juz.number}">
+        <strong>الجزء ${juz.number.toLocaleString('ar-EG')}</strong>
+        <small>سورة ${surahNames[juz.surah - 1]} - الآية ${juz.ayah.toLocaleString('ar-EG')}</small>
+      </button>
+    `).join('');
+
+    index.querySelectorAll('[data-juz]').forEach(button => {
+      button.addEventListener('click', () => {
+        const juz = quranJuzs.find(
+          item => item.number === Number(button.dataset.juz)
+        );
+
+        if (!juz) return;
+
+        localStorage.setItem(
+          'wird_quran_last_read',
+          JSON.stringify({
+            surah: juz.surah,
+            ayah: juz.ayah
+          })
+        );
+
+        openQuranSurah(juz.surah);
+      });
+    });
+  }
+
+  document.getElementById('quranSurahTab').onclick = showSurahs;
+  document.getElementById('quranJuzTab').onclick = showJuzs;
+
+  showSurahs();
 }
 
   
 loadQuran();
+  loadQuranJuzs();
   
 
 function openQuranSurah(surahNumber) {
