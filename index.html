@@ -409,6 +409,40 @@ function renderQuranSurahs() {
       });
     });
   }
+  function getSurahsInJuz(juzNumber) {
+  const currentJuz = quranJuzs[juzNumber - 1];
+  const nextJuz = quranJuzs[juzNumber];
+
+  if (!currentJuz) return [];
+
+  const result = [];
+
+  quranSurahs.forEach(surah => {
+    const start = {
+      surah: currentJuz.surah,
+      ayah: currentJuz.ayah
+    };
+
+    const end = nextJuz
+      ? { surah: nextJuz.surah, ayah: nextJuz.ayah }
+      : { surah: 114, ayah: quranSurahs[113].verses.length + 1 };
+
+    const afterStart =
+      surah.number > start.surah ||
+      (surah.number === start.surah &&
+       surah.verses.length >= start.ayah);
+
+    const beforeEnd =
+      surah.number < end.surah ||
+      (surah.number === end.surah && end.ayah > 1);
+
+    if (afterStart && beforeEnd) {
+      result.push(surah);
+    }
+  });
+
+  return result;
+}
 
   function showJuzs() {
     if (quranJuzs.length !== 30) {
@@ -439,10 +473,55 @@ function renderQuranSurahs() {
           })
         );
 
-        openQuranSurah(juz.surah);
+        showJuzSurahs(juz.number);
       });
     });
   }
+  function showJuzSurahs(juzNumber) {
+  const juz = quranJuzs[juzNumber - 1];
+  const surahs = getSurahsInJuz(juzNumber);
+
+  if (!juz || !surahs.length) return;
+
+  index.hidden = false;
+  document.getElementById('quranReader').hidden = true;
+
+  index.innerHTML = `
+    <div style="grid-column:1/-1">
+      <button class="btn quran-back" id="backToJuzs">
+        ← العودة إلى الأجزاء
+      </button>
+      <h3 style="text-align:center">
+        سور الجزء ${juzNumber.toLocaleString('ar-EG')}
+      </h3>
+    </div>
+
+    ${surahs.map(surah => `
+      <button class="quran-surah" data-surah="${surah.number}">
+        <strong>${surah.number.toLocaleString('ar-EG')}. ${surah.name}</strong>
+        <small>${surah.verses.length.toLocaleString('ar-EG')} آية</small>
+      </button>
+    `).join('')}
+  `;
+
+  document.getElementById('backToJuzs').onclick = showJuzs;
+
+  index.querySelectorAll('[data-surah]').forEach(button => {
+    button.onclick = () => {
+      const surahNumber = Number(button.dataset.surah);
+
+      localStorage.setItem(
+        'wird_quran_last_read',
+        JSON.stringify({
+          surah: surahNumber,
+          ayah: surahNumber === juz.surah ? juz.ayah : 1
+        })
+      );
+
+      openQuranSurah(surahNumber);
+    };
+  });
+}
 
   document.getElementById('quranSurahTab').onclick = showSurahs;
   document.getElementById('quranJuzTab').onclick = showJuzs;
