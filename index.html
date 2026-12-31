@@ -335,8 +335,7 @@ async function loadQuran() {
     quranSurahs = groups;
     quranLoaded = true;
 
-    index.textContent =
-      `تم تجهيز ${quranSurahs.length} سورة و${quranVerses.length.toLocaleString('ar-EG')} آية`;
+    renderQuranSurahs();
 
   } catch (error) {
     index.textContent =
@@ -346,7 +345,83 @@ async function loadQuran() {
   }
 }
 
+function renderQuranSurahs() {
+  const index = document.getElementById('quranIndex');
+
+  index.innerHTML = quranSurahs.map(surah => `
+    <button class="quran-surah" data-surah="${surah.number}">
+      <strong>${surah.number.toLocaleString('ar-EG')}. ${surah.name}</strong>
+      <small>${surah.verses.length.toLocaleString('ar-EG')} آية</small>
+    </button>
+  `).join('');
+
+  index.querySelectorAll('.quran-surah').forEach(button => {
+    button.addEventListener('click', () => {
+      openQuranSurah(Number(button.dataset.surah));
+    });
+  });
+}
+
+  
 loadQuran();
+  
+function openQuranSurah(surahNumber) {
+  const surah = quranSurahs[surahNumber - 1];
+
+  if (!surah) return;
+
+  const index = document.getElementById('quranIndex');
+  const reader = document.getElementById('quranReader');
+
+  index.hidden = true;
+  reader.hidden = false;
+
+  const saved = JSON.parse(
+    localStorage.getItem('wird_quran_last_read') || 'null'
+  );
+
+  reader.innerHTML = `
+    <button class="btn quran-back" id="quranBack">← العودة إلى السور</button>
+
+    <div class="quran-reader-head">
+      <h3>${surah.name}</h3>
+      <div>${surah.verses.length.toLocaleString('ar-EG')} آية</div>
+    </div>
+
+    <div id="quranVerses"></div>
+  `;
+
+  const versesBox = document.getElementById('quranVerses');
+
+  surah.verses.forEach(verse => {
+    const article = document.createElement('article');
+    article.className = 'quran-verse';
+
+    const text = document.createTextNode(verse.text + ' ');
+
+    const number = document.createElement('span');
+    number.className = 'quran-ayah-number';
+    number.textContent = verse.ayah.toLocaleString('ar-EG');
+
+    article.appendChild(text);
+    article.appendChild(number);
+    versesBox.appendChild(article);
+  });
+
+  document.getElementById('quranBack').onclick = () => {
+    reader.hidden = true;
+    index.hidden = false;
+  };
+
+  localStorage.setItem(
+    'wird_quran_last_read',
+    JSON.stringify({
+      surah: surahNumber,
+      ayah: 1
+    })
+  );
+}
+
 
   if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -1036,6 +1111,174 @@ checkMaintenanceMode();
   from { opacity: 0; transform: translateY(22px) scale(.94); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+  
+/* =========================
+   WIRD QURAN DESIGN
+========================= */
+
+#quran .card {
+  overflow: hidden;
+}
+
+#quran .quran-heading {
+  text-align: center;
+  padding: 18px 10px 22px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #0b4033, #09251f);
+  color: #f4dfaa;
+  margin-bottom: 18px;
+}
+
+#quran .quran-heading .quran-symbol {
+  font-size: 38px;
+  color: #e6c477;
+  text-shadow: 0 0 20px #c6a65a66;
+}
+
+#quran .quran-heading h3 {
+  margin: 7px 0;
+  font-size: 25px;
+}
+
+#quran .quran-heading p {
+  color: #e5d6b5;
+  font-size: 14px;
+  margin: 5px 0 0;
+}
+
+#quranSearch {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #c6a65a66;
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+#quranSearch:focus {
+  border-color: #c6a65a;
+  box-shadow: 0 0 0 3px #c6a65a22;
+}
+
+#quran .quran-switch {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+#quran .quran-switch button {
+  flex: 1;
+  min-height: 44px;
+}
+
+#quranLastRead {
+  padding: 13px;
+  margin: 14px 0;
+  border: 1px solid #c6a65a55;
+  border-radius: 12px;
+  background: #c6a65a12;
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+}
+
+#quranIndex {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+}
+
+#quranIndex .quran-surah {
+  text-align: right;
+  padding: 14px 12px;
+  border: 1px solid #c6a65a44;
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+#quranIndex .quran-surah:active {
+  transform: scale(.97);
+}
+
+#quranIndex .quran-surah strong {
+  display: block;
+  color: #b18a3d;
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+#quranIndex .quran-surah small {
+  color: var(--muted);
+}
+
+#quranReader {
+  margin-top: 18px;
+}
+
+#quranReader .quran-reader-head {
+  text-align: center;
+  padding: 18px;
+  margin-bottom: 14px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #0b4033, #09251f);
+  color: #f4dfaa;
+}
+
+#quranReader .quran-verse {
+  padding: 17px 12px;
+  margin: 10px 0;
+  border: 1px solid #c6a65a33;
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--text);
+  font-family: "Amiri", serif;
+  font-size: 23px;
+  line-height: 2.1;
+  text-align: justify;
+}
+
+#quranReader .quran-ayah-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 29px;
+  height: 29px;
+  margin: 0 5px;
+  border: 1px solid #c6a65a;
+  border-radius: 50%;
+  color: #b18a3d;
+  font-family: sans-serif;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+#quranReader .quran-back {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+#quran .quran-source {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 360px) {
+  #quranIndex {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 
   <div id="wirdIntro">
