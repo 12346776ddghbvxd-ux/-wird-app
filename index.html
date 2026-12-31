@@ -1004,6 +1004,12 @@ alert('بدأ فحص الرسائل المنبثقة');
   
 async function loadAppDialog() {
   try {
+    async function loadAppDialog() {
+  try {
+    console.log('LOAD APP DIALOG STARTED');
+
+    const deviceId = localStorage.getItem('wird_device_id');
+    if (!deviceId) return;
     const deviceId = localStorage.getItem('wird_device_id');
     if (!deviceId) return;
 
