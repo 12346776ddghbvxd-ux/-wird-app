@@ -965,7 +965,7 @@ document.getElementById('enableNotificationsBtn').addEventListener('click', asyn
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
       });
     }
-alert('بدأ فحص الرسائل المنبثقة');
+
     const deviceId = localStorage.getItem('wird_device_id');
     const deviceToken = localStorage.getItem('wird_device_token');
 
@@ -1004,7 +1004,6 @@ alert('بدأ فحص الرسائل المنبثقة');
   
 async function loadAppDialog() {
   try {
-    
     const deviceId = localStorage.getItem('wird_device_id');
     if (!deviceId) return;
 
