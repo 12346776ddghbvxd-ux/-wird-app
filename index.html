@@ -365,9 +365,9 @@ function renderQuranSurahs() {
   
 loadQuran();
   
-
 function openQuranSurah(surahNumber) {
   const surah = quranSurahs[surahNumber - 1];
+
   if (!surah) return;
 
   const index = document.getElementById('quranIndex');
@@ -376,131 +376,67 @@ function openQuranSurah(surahNumber) {
   index.hidden = true;
   reader.hidden = false;
 
-  const PAGE_SIZE = 8;
   const saved = JSON.parse(
     localStorage.getItem('wird_quran_last_read') || 'null'
   );
 
-  let currentPage = 0;
-
-  if (saved && saved.surah === surahNumber && saved.ayah) {
-    currentPage = Math.floor((saved.ayah - 1) / PAGE_SIZE);
-  }
-
-  const totalPages = Math.ceil(surah.verses.length / PAGE_SIZE);
-
   reader.innerHTML = `
-    <button class="btn quran-back" id="quranBack">
-      ← العودة إلى السور
-    </button>
+    <button class="btn quran-back" id="quranBack">← العودة إلى السور</button>
 
     <div class="quran-reader-head">
-      <div class="quran-symbol">۞</div>
       <h3>${surah.name}</h3>
       <div>${surah.verses.length.toLocaleString('ar-EG')} آية</div>
     </div>
 
-    <div class="quran-page-info" id="quranPageInfo"></div>
-
-    <div class="quran-page" id="quranVerses"></div>
-
-    <div class="quran-navigation">
-      <button class="btn" id="quranPrev">السابق</button>
-      <button class="btn primary" id="quranNext">التالي</button>
-    </div>
+    <div id="quranVerses"></div>
   `;
 
   const versesBox = document.getElementById('quranVerses');
-  const pageInfo = document.getElementById('quranPageInfo');
-  const prevButton = document.getElementById('quranPrev');
-  const nextButton = document.getElementById('quranNext');
 
-  function renderPage() {
-    const start = currentPage * PAGE_SIZE;
-    const pageVerses = surah.verses.slice(
-      start,
-      start + PAGE_SIZE
-    );
+  surah.verses.forEach(verse => {
+    const article = document.createElement('article');
+    article.className = 'quran-verse';
 
-    versesBox.innerHTML = '';
+    const text = document.createTextNode(verse.text + ' ');
 
-    if (currentPage === 0 && surahNumber !== 1 && surahNumber !== 9) {
-  const basmala = document.createElement('div');
-  basmala.className = 'quran-basmala';
-  basmala.textContent = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
-  versesBox.appendChild(basmala);
-}
+    const number = document.createElement('span');
+    number.className = 'quran-ayah-number';
+    number.textContent = verse.ayah.toLocaleString('ar-EG');
 
-pageVerses.forEach(verse => {
-  const article = document.createElement('article');
-  article.className = 'quran-verse';
-
-  let verseText = verse.text;
-
-  if (verse.ayah === 1 && surahNumber !== 1 && surahNumber !== 9) {
-    verseText = verseText.replace(
-      /^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/,
-      ''
-    );
-  }
-
-  const text = document.createTextNode(verseText + ' ');
-
-  const number = document.createElement('span');
-  number.className = 'quran-ayah-number';
-  number.textContent = verse.ayah.toLocaleString('ar-EG');
-
-  article.appendChild(text);
-  article.appendChild(number);
-  versesBox.appendChild(article);
-});
-
-    pageInfo.textContent =
-      `الصفحة ${ (currentPage + 1).toLocaleString('ar-EG') } من ${totalPages.toLocaleString('ar-EG')}`;
-
-    prevButton.disabled = currentPage === 0;
-    nextButton.disabled = currentPage === totalPages - 1;
-
-    localStorage.setItem(
-  'wird_quran_last_read',
-  JSON.stringify({
-    surah: surahNumber,
-    ayah: pageVerses[0].ayah
-  })
-);
-
-const lastReadBox = document.getElementById('quranLastRead');
-
-if (lastReadBox) {
-  lastReadBox.textContent =
-    `آخر موضع قراءة: سورة ${surah.name} - الآية ${pageVerses[0].ayah.toLocaleString('ar-EG')}`;
-}
-  }
-
-  prevButton.onclick = () => {
-    if (currentPage > 0) {
-      currentPage--;
-      renderPage();
-      reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  nextButton.onclick = () => {
-    if (currentPage < totalPages - 1) {
-      currentPage++;
-      renderPage();
-      reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
+    article.appendChild(text);
+    article.appendChild(number);
+    versesBox.appendChild(article);
+  });
 
   document.getElementById('quranBack').onclick = () => {
     reader.hidden = true;
     index.hidden = false;
   };
 
-  renderPage();
+  localStorage.setItem(
+    'wird_quran_last_read',
+    JSON.stringify({
+      surah: surahNumber,
+      ayah: 1
+    })
+  );
 }
 
+
+  if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.log("SW error:", error));
+  });
+  }
+  
+// اتصال قاعدة بيانات وِرد
+const SUPABASE_URL = 'https://fuvycbystciybmhwkkdp.supabase.co';
+  const VAPID_PUBLIC_KEY = 'BBjuZRz6O8n2PDH_4rX4FRURroqC1jU6i_wFfjF6EiZyda-f__RAlyE4gHQUB7gxDQ1z-xG8RJIqUdwhks_zuvI';
+const SUPABASE_KEY = 'sb_publishable_y3CBdxpJw7-vFBtkDwWeTg_d6yH3X8-';
+
+// تحميل الأذكار من قاعدة البيانات
+let remoteAzkar = null;
 
 async function loadAzkarFromDatabase() {
   try {
@@ -1010,41 +946,6 @@ checkMaintenanceMode();
   font-size: 10px;
   opacity: .6;
   margin-top: 9px;
-}
-  /* Quran reading pages */
-
-#quranPageInfo {
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-  margin: 15px 0;
-}
-
-#quranReader .quran-basmala {
-  text-align: center;
-  font-family: "Amiri", serif;
-  font-size: 25px;
-  line-height: 2;
-  color: #c6a65a;
-  padding: 18px 8px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid #c6a65a44;
-}
-
-#quranReader .quran-navigation {
-  display: flex;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-#quranReader .quran-navigation button {
-  flex: 1;
-  min-height: 46px;
-}
-
-#quranReader .quran-navigation button:disabled {
-  opacity: .35;
-  cursor: not-allowed;
 }
 </style>
 
