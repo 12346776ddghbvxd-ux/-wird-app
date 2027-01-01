@@ -178,16 +178,49 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
       placeholder="ابحث باسم السورة أو كلمة من آية..."
     >
 
-    <div class="cityrow">
-      <button class="btn primary" id="quranSurahTab">السور</button>
-      <button class="btn" id="quranJuzTab">الأجزاء</button>
+        <div class="cityrow quran-main-tabs">
+      <button class="btn primary" id="quranSurahTab">
+        <span>📖</span> القراءة
+      </button>
+
+      <button class="btn" id="quranJuzTab">
+        <span>🕌</span> الأجزاء
+      </button>
+
+      <button class="btn" id="quranListenTab">
+        <span>🎧</span> الاستماع
+      </button>
     </div>
 
-    <div id="quranLastRead">لم تبدأ القراءة بعد</div>
-    <div id="quranIndex">جارٍ تجهيز الفهرس...</div>
-    <div id="quranReader" hidden></div>
+    <div id="quranListen" hidden>
+      <div class="quran-listen-content">
+        <h3>استمع إلى القرآن الكريم</h3>
+        <p>اختر القارئ والسورة واستمتع بالتلاوة</p>
+
+        <label for="quranReciter">القارئ</label>
+        <select id="quranReciter">
+          <option value="">جارٍ تحميل القراء...</option>
+        </select>
+
+        <label for="quranAudioSurah">السورة</label>
+        <select id="quranAudioSurah">
+          <option value="1">الفاتحة</option>
+        </select>
+
+        <div id="quranAudioPlayer">
+          <audio id="quranAudio" controls preload="none"></audio>
+          <p id="quranAudioStatus">اختر القارئ والسورة للبدء</p>
+        </div>
+      </div>
+    </div>
+<div id="quranReading">
+      <div id="quranLastRead">لم تبدأ القراءة بعد</div>
+      <div id="quranIndex">جارٍ تجهيز الفهرس...</div>
+      <div id="quranReader" hidden></div>
+    </div>
   </div>
 </section>
+    
 
 <div class="foot">وِرد • صُمم ليكون بسيطًا وهادئًا — البيانات الخارجية تحتاج اتصالًا بالإنترنت.</div>
 
@@ -361,6 +394,23 @@ function renderQuranSurahs() {
     });
   });
 }
+  const quranSurahTab = document.getElementById('quranSurahTab');
+const quranJuzTab = document.getElementById('quranJuzTab');
+const quranListenTab = document.getElementById('quranListenTab');
+
+const quranReading = document.getElementById('quranReading');
+const quranListen = document.getElementById('quranListen');
+
+function showQuranMode(mode) {
+  quranReading.hidden = mode === 'listen';
+  quranListen.hidden = mode !== 'listen';
+
+  quranSurahTab.classList.toggle('primary', mode === 'read');
+  quranListenTab.classList.toggle('primary', mode === 'listen');
+}
+
+quranSurahTab.onclick = () => showQuranMode('read');
+quranListenTab.onclick = () => showQuranMode('listen');
 
   
 loadQuran();
