@@ -209,6 +209,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
   <option value="">جارٍ تحميل القراء...</option>
 </select>
 
+<label for="quranRiwayah">الرواية</label>
+<select id="quranRiwayah">
+  <option value="">اختر القارئ أولاً</option>
+</select>
+
 <label for="quranAudioSurahSearch">ابحث عن السورة</label>
 <input
   type="search"
@@ -487,6 +492,27 @@ loadQuranReciters();
     select.value = selectedValue;
   }
 });
+  let quranAvailableRiwayat = [];
+  let quranAllRiwayat = [];
+
+async function loadQuranRiwayat() {
+  try {
+    const response = await fetch(
+      'https://api.mp3quran.net/v4/riwayahs?all=true&locale=ar'
+    );
+
+    if (!response.ok) throw new Error('فشل تحميل الروايات');
+
+    const result = await response.json();
+    quranAllRiwayat = result.data || [];
+    console.log('Riwayat loaded:', quranAllRiwayat.length);
+
+  } catch (error) {
+    console.error('Riwayat error:', error);
+  }
+}
+
+loadQuranRiwayat();
   let selectedQuranRecitationCode = '';
 
 async function playQuranAudio() {
@@ -541,7 +567,7 @@ document.getElementById('quranReciter').addEventListener('change', async functio
 
   try {
     const response = await fetch(
-      `https://api.mp3quran.net/v4/recitations?reciter=${this.value}`
+      `https://api.mp3quran.net/v4/recitations?reciter=${this.value}&riwayah=hafs_an_asim`
     );
 
     if (!response.ok) throw new Error();
