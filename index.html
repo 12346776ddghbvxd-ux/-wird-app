@@ -562,6 +562,32 @@ document.getElementById('quranReciter').addEventListener('change', async functio
 });
 
 document.getElementById('quranAudioSurah').addEventListener('change', playQuranAudio);
+  async function loadQuranAudioSurahs() {
+  const select = document.getElementById('quranAudioSurah');
+
+  try {
+    const response = await fetch(
+      'https://api.mp3quran.net/v4/surahs?all=true&locale=ar'
+    );
+
+    if (!response.ok) throw new Error('فشل تحميل السور');
+
+    const result = await response.json();
+
+    select.innerHTML = '<option value="">اختر السورة</option>';
+
+    result.data.forEach(surah => {
+      const option = document.createElement('option');
+      option.value = surah.number;
+      option.textContent = surah.name;
+      select.appendChild(option);
+    });
+
+  } catch (error) {
+    select.innerHTML = '<option value="">تعذر تحميل السور</option>';
+    console.error('Surahs error:', error);
+  }
+}
 
   loadQuranAudioSurahs();
   
