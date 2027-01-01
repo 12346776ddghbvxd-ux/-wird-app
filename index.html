@@ -430,6 +430,7 @@ quranListenTab.onclick = () => showQuranMode('listen');
 loadQuran();
   // تحميل قائمة قراء القرآن
 let quranReciters = [];
+  let quranAudioSurahs = [];
 
 async function loadQuranReciters() {
   const select = document.getElementById('quranReciter');
@@ -573,10 +574,11 @@ document.getElementById('quranAudioSurah').addEventListener('change', playQuranA
     if (!response.ok) throw new Error('فشل تحميل السور');
 
     const result = await response.json();
+quranAudioSurahs = result.data || [];
 
     select.innerHTML = '<option value="">اختر السورة</option>';
 
-    result.data.forEach(surah => {
+    quranAudioSurahs.forEach(surah => {
       const option = document.createElement('option');
       option.value = surah.number;
       option.textContent = surah.name;
@@ -590,6 +592,27 @@ document.getElementById('quranAudioSurah').addEventListener('change', playQuranA
 }
 
   loadQuranAudioSurahs();
+
+document.getElementById('quranAudioSurahSearch').addEventListener('input', function () {
+  const search = this.value.trim();
+  const select = document.getElementById('quranAudioSurah');
+  const selectedValue = select.value;
+
+  select.innerHTML = '<option value="">اختر السورة</option>';
+
+  quranAudioSurahs
+    .filter(surah => surah.name.includes(search))
+    .forEach(surah => {
+      const option = document.createElement('option');
+      option.value = surah.number;
+      option.textContent = surah.name;
+      select.appendChild(option);
+    });
+
+  if ([...select.options].some(option => option.value === selectedValue)) {
+    select.value = selectedValue;
+  }
+});
   
 function openQuranSurah(surahNumber) {
   const surah = quranSurahs[surahNumber - 1];
