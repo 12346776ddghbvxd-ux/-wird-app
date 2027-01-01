@@ -391,13 +391,29 @@ function openQuranSurah(surahNumber) {
     <div id="quranVerses"></div>
   `;
 
-  const versesBox = document.getElementById('quranVerses');
+   const versesBox = document.getElementById('quranVerses');
 
-  surah.verses.forEach(verse => {
+  if (surahNumber !== 1 && surahNumber !== 9) {
+    const basmala = document.createElement('div');
+    basmala.className = 'quran-basmala';
+    basmala.textContent = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+    versesBox.appendChild(basmala);
+  }
+
+  surah.verses.forEach((verse, index) => {
     const article = document.createElement('article');
     article.className = 'quran-verse';
 
-    const text = document.createTextNode(verse.text + ' ');
+    let verseText = verse.text;
+
+    if (index === 0 && surahNumber !== 1) {
+      verseText = verseText.replace(
+        /^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/,
+        ''
+      );
+    }
+
+    const text = document.createTextNode(verseText + ' ');
 
     const number = document.createElement('span');
     number.className = 'quran-ayah-number';
