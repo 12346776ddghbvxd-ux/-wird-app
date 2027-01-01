@@ -1593,12 +1593,29 @@ checkMaintenanceMode();
   margin: 5px 0 10px;
   font-weight: 800;
 }
+  #quranListen .quran-listen-content h3::after {
+  content: "۞";
+  display: block;
+  color: #e4c875;
+  font-size: 23px;
+  margin-top: 10px;
+  text-shadow: 0 0 12px rgba(228, 200, 117, .5);
+}
 
 #quranListen .quran-listen-content > p {
   text-align: center;
   color: #e4d9b8;
   font-size: 13px;
   margin-bottom: 25px;
+}
+  #quranListen .quran-listen-content > p::after {
+  content: "━━━━━━━━  ۞  ━━━━━━━━";
+  display: block;
+  color: #d9b95f;
+  font-size: 13px;
+  margin-top: 16px;
+  letter-spacing: 2px;
+  opacity: .85;
 }
 
 #quranListen label {
@@ -1636,7 +1653,10 @@ checkMaintenanceMode();
   border: 1px solid #c5a85c;
   border-radius: 19px;
   background: linear-gradient(145deg, #0d4937, #06291f);
-  box-shadow: 0 5px 18px rgba(0,0,0,.25);
+  box-shadow:
+  0 0 12px rgba(197,168,92,.18),
+  0 0 28px rgba(197,168,92,.10),
+  inset 0 0 20px rgba(197,168,92,.08);
   text-align: center;
 }
 
@@ -1651,8 +1671,72 @@ checkMaintenanceMode();
   line-height: 1.8;
   margin: 13px 0 0;
 }
+  /* ===== WIRD GOLDEN ORNAMENTS ===== */
 
+#quranListen .quran-listen-content::before,
+#quranListen .quran-listen-content::after {
+  content: "۞";
+  position: absolute;
+  color: #e4c875;
+  font-size: 27px;
+  opacity: .8;
+  pointer-events: none;
+  text-shadow: 0 0 12px rgba(228, 200, 117, .5);
+}
 
+#quranListen .quran-listen-content::before {
+  top: 8px;
+  right: 15px;
+}
+
+#quranListen .quran-listen-content::after {
+  bottom: 8px;
+  left: 15px;
+}
+
+#quranListen select,
+#quranListen input {
+  transition: all .25s ease;
+}
+
+#quranListen select:hover,
+#quranListen input:hover {
+  border-color: #d9b95f;
+  box-shadow: 0 0 10px rgba(217,185,95,.18);
+}
+
+#quranListen select:focus,
+#quranListen input:focus {
+  transform: translateY(-2px);
+}
+  #quranAudioPlayer {
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+#quranAudioPlayer:focus-within {
+  border-color: #f0d47e;
+  box-shadow:
+    0 0 16px rgba(240,212,126,.25),
+    inset 0 0 20px rgba(197,168,92,.08);
+}
+  #quranListen .quran-listen-content h3 {
+  position: relative;
+  padding-bottom: 10px;
+}
+
+#quranListen .quran-listen-content h3::before {
+  content: "";
+  display: block;
+  width: 90px;
+  height: 2px;
+  margin: 0 auto 12px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #e4c875,
+    transparent
+  );
+}
 </style>
 
   <div id="wirdIntro">
