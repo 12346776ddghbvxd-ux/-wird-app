@@ -218,7 +218,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 
 <label for="quranAudioSurah">السورة</label>
 <select id="quranAudioSurah">
-  <option value="1">الفاتحة</option>
+  <option value="">جارٍ تحميل السور...</option>
 </select>
 
         <div id="quranAudioPlayer">
@@ -562,6 +562,8 @@ document.getElementById('quranReciter').addEventListener('change', async functio
 });
 
 document.getElementById('quranAudioSurah').addEventListener('change', playQuranAudio);
+
+  loadQuranAudioSurahs();
   
 function openQuranSurah(surahNumber) {
   const surah = quranSurahs[surahNumber - 1];
