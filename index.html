@@ -438,7 +438,7 @@ async function loadQuranReciters() {
     select.innerHTML = '<option value="">جارٍ تحميل القراء...</option>';
 
     const response = await fetch(
-      'https://api.mp3quran.net/v4/reciters?all=true'
+      'https://api.mp3quran.net/v4/reciters?all=true&locale=ar'
     );
 
     if (!response.ok) {
