@@ -197,15 +197,29 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
         <h3>استمع إلى القرآن الكريم</h3>
         <p>اختر القارئ والسورة واستمتع بالتلاوة</p>
 
-        <label for="quranReciter">القارئ</label>
-        <select id="quranReciter">
-          <option value="">جارٍ تحميل القراء...</option>
-        </select>
+        <label for="quranReciterSearch">ابحث عن اسم الشيخ</label>
+<input
+  type="search"
+  id="quranReciterSearch"
+  placeholder="اكتب اسم القارئ..."
+>
 
-        <label for="quranAudioSurah">السورة</label>
-        <select id="quranAudioSurah">
-          <option value="1">الفاتحة</option>
-        </select>
+<label for="quranReciter">القارئ</label>
+<select id="quranReciter">
+  <option value="">جارٍ تحميل القراء...</option>
+</select>
+
+<label for="quranAudioSurahSearch">ابحث عن السورة</label>
+<input
+  type="search"
+  id="quranAudioSurahSearch"
+  placeholder="اكتب اسم السورة..."
+>
+
+<label for="quranAudioSurah">السورة</label>
+<select id="quranAudioSurah">
+  <option value="1">الفاتحة</option>
+</select>
 
         <div id="quranAudioPlayer">
           <audio id="quranAudio" controls preload="none"></audio>
@@ -414,6 +428,64 @@ quranListenTab.onclick = () => showQuranMode('listen');
 
   
 loadQuran();
+  // تحميل قائمة قراء القرآن
+let quranReciters = [];
+
+async function loadQuranReciters() {
+  const select = document.getElementById('quranReciter');
+
+  try {
+    select.innerHTML = '<option value="">جارٍ تحميل القراء...</option>';
+
+    const response = await fetch(
+      'https://api.mp3quran.net/v4/reciters?all=true'
+    );
+
+    if (!response.ok) {
+      throw new Error('فشل تحميل القراء');
+    }
+
+    const result = await response.json();
+    quranReciters = result.data || [];
+
+    select.innerHTML = '<option value="">اختر القارئ</option>';
+
+    quranReciters.forEach(reciter => {
+      const option = document.createElement('option');
+      option.value = reciter.code;
+      option.textContent = reciter.name;
+      select.appendChild(option);
+    });
+
+  } catch (error) {
+    select.innerHTML =
+      '<option value="">تعذر تحميل القراء</option>';
+
+    console.error(error);
+  }
+}
+
+loadQuranReciters();
+  document.getElementById('quranReciterSearch').addEventListener('input', function () {
+  const search = this.value.trim().toLowerCase();
+  const select = document.getElementById('quranReciter');
+  const selectedValue = select.value;
+
+  select.innerHTML = '<option value="">اختر القارئ</option>';
+
+  quranReciters
+    .filter(reciter => reciter.name.toLowerCase().includes(search))
+    .forEach(reciter => {
+      const option = document.createElement('option');
+      option.value = reciter.code;
+      option.textContent = reciter.name;
+      select.appendChild(option);
+    });
+
+  if ([...select.options].some(option => option.value === selectedValue)) {
+    select.value = selectedValue;
+  }
+});
   
 function openQuranSurah(surahNumber) {
   const surah = quranSurahs[surahNumber - 1];
