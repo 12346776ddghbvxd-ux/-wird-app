@@ -406,11 +406,8 @@ function openQuranSurah(surahNumber) {
 
     let verseText = verse.text;
 
-    if (index === 0 && surahNumber !== 1) {
-      verseText = verseText.replace(
-        /^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\s*/,
-        ''
-      );
+        if (index === 0 && surahNumber !== 1 && surahNumber !== 9) {
+      verseText = verseText.split(/\s+/).slice(4).join(' ');
     }
 
     const text = document.createTextNode(verseText + ' ');
