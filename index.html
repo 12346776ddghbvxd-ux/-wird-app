@@ -486,6 +486,82 @@ loadQuranReciters();
     select.value = selectedValue;
   }
 });
+  let selectedQuranRecitationCode = '';
+
+async function playQuranAudio() {
+  const reciter = document.getElementById('quranReciter');
+  const surah = document.getElementById('quranAudioSurah');
+  const audio = document.getElementById('quranAudio');
+  const status = document.getElementById('quranAudioStatus');
+
+  if (!selectedQuranRecitationCode || !reciter.value) {
+    status.textContent = 'اختر القارئ أولاً';
+    return;
+  }
+
+  try {
+    status.textContent = 'جارٍ تجهيز التلاوة...';
+
+    const response = await fetch(
+      `https://api.mp3quran.net/v4/recitations/${selectedQuranRecitationCode}/surahs/${surah.value}`
+    );
+
+    if (!response.ok) {
+      throw new Error('التلاوة غير متاحة');
+    }
+
+    const result = await response.json();
+    const audioUrl = result.data?.files?.original?.url;
+
+    if (!audioUrl) {
+      throw new Error('لم يتم العثور على ملف الصوت');
+    }
+
+    audio.src = audioUrl;
+    audio.load();
+
+    await audio.play();
+
+    status.textContent = 'تُشغّل التلاوة الآن';
+
+  } catch (error) {
+    status.textContent = 'تعذر تشغيل هذه السورة لهذا القارئ';
+    console.error('Quran audio error:', error);
+  }
+}
+
+document.getElementById('quranReciter').addEventListener('change', async function () {
+  selectedQuranRecitationCode = '';
+
+  if (!this.value) return;
+
+  const status = document.getElementById('quranAudioStatus');
+  status.textContent = 'جارٍ تجهيز القارئ...';
+
+  try {
+    const response = await fetch(
+      `https://api.mp3quran.net/v4/recitations?reciter=${this.value}`
+    );
+
+    if (!response.ok) throw new Error();
+
+    const result = await response.json();
+
+    if (!result.data?.length) {
+      status.textContent = 'لا توجد تلاوات متاحة لهذا القارئ';
+      return;
+    }
+
+    selectedQuranRecitationCode = result.data[0].code;
+
+    status.textContent = 'اختر السورة للبدء';
+
+  } catch (error) {
+    status.textContent = 'تعذر تحميل تلاوات القارئ';
+  }
+});
+
+document.getElementById('quranAudioSurah').addEventListener('change', playQuranAudio);
   
 function openQuranSurah(surahNumber) {
   const surah = quranSurahs[surahNumber - 1];
